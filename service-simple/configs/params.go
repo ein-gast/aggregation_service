@@ -7,6 +7,7 @@ import (
 )
 
 var Params struct {
+	APP_ENV        string
 	BIND_ADDR      string
 	BIND_PORT      string
 	MYSQL_HOST     string
@@ -18,6 +19,7 @@ var Params struct {
 
 func Init() {
 	log.Println("Загружаем окружение")
+	viper.SetDefault("APP_ENV", "production")
 	viper.SetDefault("BIND_ADDR", "127.0.0.1")
 	viper.SetDefault("BIND_PORT", "8080")
 	viper.SetDefault("MYSQL_HOST", "127.0.0.1")
@@ -41,6 +43,7 @@ func Init() {
 	)
 	viper.AutomaticEnv()
 
+	Params.APP_ENV = viper.GetString("APP_ENV")
 	Params.BIND_ADDR = viper.GetString("BIND_ADDR")
 	Params.BIND_PORT = viper.GetString("BIND_PORT")
 	Params.MYSQL_HOST = viper.GetString("MYSQL_HOST")

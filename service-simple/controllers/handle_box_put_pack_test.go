@@ -301,7 +301,6 @@ func TestBoxPutPack(t *testing.T) {
 		if !reflect.DeepEqual(expected, actual) {
 			t.Error("Bad response data:", string(respData))
 		}
-
 	})
 
 }

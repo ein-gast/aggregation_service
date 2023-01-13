@@ -9,10 +9,6 @@ type ProductRepo struct {
 	sqlSelect    string
 	sqlSelectAll string
 	sqlInsert    string
-
-	// stmtSelect    *sql.Stmt
-	// stmtSelectAll *sql.Stmt
-	// stmtInsert    *sql.Stmt
 }
 
 type BoxContentRepo struct {
@@ -21,12 +17,6 @@ type BoxContentRepo struct {
 	sqlSelectBySGTIN string
 	sqlInsertOp      string
 	sqlInsertBox     string
-
-	// stmtSelect        *sql.Stmt
-	// stmtSelectByGTIN  *sql.Stmt
-	// stmtSelectBySGTIN *sql.Stmt
-	// stmtInsertOp      *sql.Stmt
-	// stmtInsertBox     *sql.Stmt
 }
 
 func NewProductRepo() *ProductRepo {
