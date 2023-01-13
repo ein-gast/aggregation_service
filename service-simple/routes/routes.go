@@ -11,7 +11,7 @@ func NewChiRoutes() chi.Router {
 	server := chi.NewRouter()
 	server.Get("/", controllers.HomePage)
 	server.Handle("/metrics", monitoring.GetPrometehusHttpHandler())
-	server.Post("/box/put-pack", controllers.WrapHandlerByMetricsMiddleware(controllers.BoxPutPack))
+	server.Post("/box/put-pack", controllers.BoxPutPack)
 	server.Post("/box/list-by-sgtin", controllers.BoxListBySGTIN)
 	server.Post("/pack/list-by-gtin", controllers.PackListByGTIN)
 	return server

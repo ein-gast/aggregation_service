@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"expero_service/database"
-	"expero_service/monitoring"
 	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
@@ -76,17 +75,4 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 
 	data, _ = json.Marshal(BoxPutPackOutput{Ok: true})
 	res.Write(data)
-}
-
-func WrapHandlerByMetricsMiddleware(nextHandler http.HandlerFunc) http.HandlerFunc {
-	return func(res http.ResponseWriter, req *http.Request) {
-		start := time.Now()
-		nextHandler(res, req)
-		go incBoxPutPackMetrics(time.Now().Sub(start))
-	}
-}
-
-func incBoxPutPackMetrics(d time.Duration) {
-	monitoring.IncAggrOpCount()
-	monitoring.IncAggrTime(d)
 }

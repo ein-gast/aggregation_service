@@ -5,10 +5,13 @@ import (
 	"expero_service/container"
 	"expero_service/database"
 	"expero_service/errors"
+	"expero_service/monitoring"
 	"time"
 )
 
 func PutPackInBox(ctx context.Context, sscc database.T_SSCC, created time.Time, sgtins []database.T_SGTIN) error {
+	// monitoring
+	start := time.Now()
 	container := container.Container
 
 	var gtin database.T_GTIN
@@ -42,5 +45,14 @@ func PutPackInBox(ctx context.Context, sscc database.T_SSCC, created time.Time, 
 	if err != nil {
 		return err
 	}
+
+	// monitoring
+	incBoxPutPackMetrics(time.Now().Sub(start))
+
 	return nil
+}
+
+func incBoxPutPackMetrics(d time.Duration) {
+	monitoring.IncAggrOpCount()
+	monitoring.IncAggrTime(d)
 }
