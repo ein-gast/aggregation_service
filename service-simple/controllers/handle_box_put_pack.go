@@ -1,10 +1,11 @@
 package controllers
 
 import (
+	"context"
 	"encoding/json"
 	"expero_service/database"
-	"expero_service/errors"
 	"expero_service/monitoring"
+	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
 	"time"
@@ -40,6 +41,7 @@ type BoxPutPackOutput struct {
 //	application/json:
 //	{"ok": true}
 func BoxPutPack(res http.ResponseWriter, req *http.Request) {
+	ctx := context.TODO()
 	var input BBoxPutPackInput
 
 	data, err := ioutil.ReadAll(req.Body)
@@ -57,53 +59,20 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 		writeError(res, 1, err)
 		return
 	}
-
-	var gtin database.T_GTIN
-	var r_gtin database.T_GTIN
-	var created time.Time
-	var box_content = []database.T_BoxRec{}
-
-	created, _ = time.Parse(time.RFC3339, input.Created)
-
-	for _, stgin := range input.STGINs {
-		r_gtin, _ = database.FromSGTIN(stgin)
-		if gtin == "" {
-			gtin = r_gtin
-		}
-		if gtin != r_gtin {
-			writeError(res, 1, errors.ERR_AGGR_BOX_MULIPLE_GTINS)
-			return
-		}
-		box_content = append(box_content, database.T_BoxRec{SGTIN: stgin, SSCC: input.SSCC})
-	}
-
-	prepo := database.NewProductRepo()
-	product, err := prepo.GetProduct(gtin)
-	if err == errors.ERR_DB_NOTFOUND {
-		writeError(res, 1, errors.ERR_AGGR_UNKNOWN_GTIN)
-		return
-	}
+	created, err := time.Parse(time.RFC3339, input.Created)
 	if err != nil {
 		writeError(res, 1, err)
 		return
 	}
 
-	if product.MaxInBox < uint(len(box_content)) {
-		// log.Println(product, len(box_content))
-		writeError(res, 1, errors.ERR_AGGR_PROD_CNT_OVERFLOW)
-		return
-	}
-
-	brepo := database.NewBoxContentRepo()
-	err = brepo.PersistBoxContent(input.SSCC, gtin, created, box_content)
+	err = usecase.PutPackInBox(ctx, input.SSCC, created, input.STGINs)
 	if err != nil {
-		//log.Println()
 		writeError(res, 1, err)
 		return
 	}
 
 	res.Header().Add("content-type", "application/json")
-	res.WriteHeader(200)
+	res.WriteHeader(http.StatusOK)
 
 	data, _ = json.Marshal(BoxPutPackOutput{Ok: true})
 	res.Write(data)

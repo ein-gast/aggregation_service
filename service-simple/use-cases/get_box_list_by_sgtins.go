@@ -2,14 +2,12 @@ package usecase
 
 import (
 	"context"
+	"expero_service/container"
 	"expero_service/database"
-	"expero_service/errors"
 )
 
-type BoxListBySGTINs struct {
-}
+type BoxListBySGTINs map[database.T_SGTIN]*database.T_SSCC
 
 func GetBoxListBySGTINs(ctx context.Context, sgtins []database.T_SGTIN) (BoxListBySGTINs, error) {
-	res := BoxListBySGTINs{}
-	return res, errors.ERR_UNIMPLEMENTED
+	return container.Container.BoxContentRepo().GetBoxListForSGTINs(sgtins)
 }

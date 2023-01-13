@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"expero_service/configs"
+	"expero_service/container"
 	"expero_service/database"
 	"io"
 	"log"
@@ -23,8 +24,10 @@ import (
 
 func TestBoxListBySGTIN(t *testing.T) {
 	configs.Init()
-	database.Fresh()
 	database.Connect()
+	container.CreateDefault()
+	//
+	database.Fresh()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -100,11 +103,6 @@ func TestBoxListBySGTIN(t *testing.T) {
 		if res.Header.Get("content-type") != "application/json" {
 			t.Error("Bad content-type:", res.Header.Get("content-type"))
 		}
-
-		// if !reflect.DeepEqual(expected, actual) {
-		// 	t.Error("Bad response data:", string(respData))
-		// }
-
 	})
 
 }

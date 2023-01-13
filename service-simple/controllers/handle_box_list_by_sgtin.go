@@ -1,8 +1,10 @@
 package controllers
 
 import (
+	"context"
 	"encoding/json"
 	"expero_service/database"
+	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
 )
@@ -23,6 +25,7 @@ type BoxListBySGTINOutput map[database.T_SGTIN]*database.T_SSCC
 // application/json
 // {"04603988000001IE9HALA4IBIH1": "000000000000000001", "04603988000001JE91ALA4H5J18": "000000000000000001", "04603988000001BE94ALA512B4H": null}
 func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
+	ctx := context.TODO()
 	var wrapper BoxListBySGTINInput
 
 	data, err := ioutil.ReadAll(req.Body)
@@ -42,9 +45,7 @@ func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	repo := database.NewBoxContentRepo()
-
-	output, err := repo.GetBoxListForSGTINs(wrapper.Input)
+	output, err := usecase.GetBoxListBySGTINs(ctx, wrapper.Input)
 	if err != nil {
 		writeError(res, 1, err)
 		return
@@ -53,6 +54,6 @@ func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
 	data, _ = json.Marshal(output)
 
 	res.Header().Add("content-type", "application/json")
-	res.WriteHeader(200)
+	res.WriteHeader(http.StatusOK)
 	res.Write(data)
 }

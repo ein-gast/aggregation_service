@@ -6,10 +6,10 @@ import (
 )
 
 // контейнер зависимостей в приложении
-type App interface {
-	ProductRepo() database.ProductRepo
-	BoxContentRepo() database.BoxContentRepo
-	Logger() log.Logger
+type AppInterface interface {
+	BoxContentRepo() database.BoxContentRepoInterface
+	ProductRepo() database.ProductRepoInterface
+	Logger() *log.Logger
 }
 
 type AppContainer struct {
@@ -22,11 +22,11 @@ func (container *AppContainer) Logger() *log.Logger {
 	return container.logger
 }
 
-func (container *AppContainer) BoxContentRepo() *database.BoxContentRepo {
+func (container *AppContainer) BoxContentRepo() database.BoxContentRepoInterface {
 	return container.boxContentRepo
 }
 
-func (container *AppContainer) ProductRepo() *database.ProductRepo {
+func (container *AppContainer) ProductRepo() database.ProductRepoInterface {
 	return container.productRepo
 }
 
@@ -36,4 +36,10 @@ func NewAppContainer() *AppContainer {
 	container.boxContentRepo = database.NewBoxContentRepo()
 	container.logger = log.Default()
 	return &container
+}
+
+var Container AppInterface
+
+func CreateDefault() {
+	Container = NewAppContainer()
 }

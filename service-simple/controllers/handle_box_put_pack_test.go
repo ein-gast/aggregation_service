@@ -3,6 +3,7 @@ package controllers
 import (
 	"encoding/json"
 	"expero_service/configs"
+	"expero_service/container"
 	"expero_service/database"
 	"expero_service/errors"
 	"fmt"
@@ -23,10 +24,11 @@ import (
 // (+)5. Нельзя агрегировать пачки с неизвестным GTIN
 
 func TestBoxPutPack(t *testing.T) {
-	// Успешное добавление
 	configs.Init()
-	database.Fresh()
 	database.Connect()
+	container.CreateDefault()
+	// Успешное добавление
+	database.Fresh()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -81,7 +83,6 @@ func TestBoxPutPack(t *testing.T) {
 
 	// 1. Не может быть нескольких коробок с одинаковым SSCC
 	database.Fresh()
-	database.Connect()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -125,7 +126,6 @@ func TestBoxPutPack(t *testing.T) {
 
 	// 2. Одна и та же пачка может быть агрегирована только в одну коробку
 	database.Fresh()
-	database.Connect()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -168,7 +168,6 @@ func TestBoxPutPack(t *testing.T) {
 
 	// 3. В одну коробку можно упаковывать только пачки с одинаковым GTIN
 	database.Fresh()
-	database.Connect()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -212,7 +211,6 @@ func TestBoxPutPack(t *testing.T) {
 
 	// 4. В одну коробку можно упаковать только N штук пачек, где N задается в справочнике продуктов
 	database.Fresh()
-	database.Connect()
 	database.SeedProduct()
 	database.SeedBoxContent()
 
@@ -262,7 +260,6 @@ func TestBoxPutPack(t *testing.T) {
 
 	// (+)5. Нельзя агрегировать пачки с неизвестным GTIN
 	database.Fresh()
-	database.Connect()
 	database.SeedProduct()
 	database.SeedBoxContent()
 

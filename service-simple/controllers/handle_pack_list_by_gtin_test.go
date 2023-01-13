@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"expero_service/configs"
+	"expero_service/container"
 	"expero_service/database"
 	"io"
 	"log"
@@ -24,8 +25,10 @@ import (
 
 func TestPackListByGTIN(t *testing.T) {
 	configs.Init()
-	database.Fresh()
 	database.Connect()
+	container.CreateDefault()
+	//
+	database.Fresh()
 	database.SeedProduct()
 	database.SeedBoxContent()
 

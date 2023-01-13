@@ -1,9 +1,11 @@
 package controllers
 
 import (
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"expero_service/database"
+	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
 )
@@ -25,6 +27,7 @@ type PackListByGTINInput struct {
 //	04603988000001KE91ALA517K1J,000000000000000001
 //	046039880000015E9FALA4L95F8,000000000000000001
 func PackListByGTIN(res http.ResponseWriter, req *http.Request) {
+	ctx := context.TODO()
 	var input PackListByGTINInput
 
 	data, err := ioutil.ReadAll(req.Body)
@@ -44,16 +47,14 @@ func PackListByGTIN(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	repo := database.NewBoxContentRepo()
-
-	records, err := repo.GetPackListByGTIN(input.GTIN)
+	records, err := usecase.GetPackListByGTIN(ctx, input.GTIN)
 	if err != nil {
 		writeError(res, 1, err)
 		return
 	}
 
 	res.Header().Add("content-type", "text/plain")
-	res.WriteHeader(200)
+	res.WriteHeader(http.StatusOK)
 
 	w := csv.NewWriter(res)
 	for _, record := range records {

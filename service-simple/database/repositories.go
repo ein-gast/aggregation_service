@@ -5,6 +5,21 @@ import (
 	"time"
 )
 
+type ProductRepoInterface interface {
+	PersistProduct(product T_Product) error
+	GetProduct(gtin T_GTIN) (T_Product, error)
+}
+
+type BoxContentRepoInterface interface {
+	PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created time.Time, records []T_BoxRec) error
+	GetBoxContent(sscc T_SSCC) ([]T_BoxRec, error)
+	GetBoxListForSGTINs(sgtins []T_SGTIN) (map[T_SGTIN]*T_SSCC, error)
+	GetPackListByGTIN(gtin T_GTIN) ([]struct {
+		SGTIN T_SGTIN
+		SSCC  T_SSCC
+	}, error)
+}
+
 type ProductRepo struct {
 	sqlSelect    string
 	sqlSelectAll string

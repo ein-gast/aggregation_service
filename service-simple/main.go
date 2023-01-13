@@ -2,6 +2,7 @@ package main
 
 import (
 	"expero_service/configs"
+	"expero_service/container"
 	"expero_service/database"
 	"expero_service/routes"
 	"flag"
@@ -25,11 +26,16 @@ func main() {
 		database.Fresh()
 	case "seed":
 		database.Connect()
+		container.CreateDefault()
 		database.Seed()
 	case "serve":
+		database.Connect()
+		container.CreateDefault()
 		serve()
 	case "wait-and-serve":
 		database.WaitSQL()
+		database.Connect()
+		container.CreateDefault()
 		serve()
 	default:
 		usage()
@@ -38,7 +44,6 @@ func main() {
 }
 
 func serve() {
-	database.Connect()
 	server := routes.NewChiRoutes()
 	log.Println("Запускаем веб-сервер на " + extURL())
 	err := http.ListenAndServe(bindAddr(), server)
