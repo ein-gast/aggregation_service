@@ -9,7 +9,7 @@ restart: stop start
 
 test:
 	docker-compose up -d || exit 1
-	docker-compose exec app go test ./...
+	docker-compose exec app go test -v ./...
 
 image:
 	docker build -t aggregation_service:latest -f docker/Dockerfile service-simple

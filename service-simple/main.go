@@ -39,7 +39,6 @@ func main() {
 
 func serve() {
 	database.Connect()
-	log.Println(configs.Params)
 	server := routes.NewChiRoutes()
 	log.Println("Запускаем веб-сервер на " + extURL())
 	err := http.ListenAndServe(bindAddr(), server)

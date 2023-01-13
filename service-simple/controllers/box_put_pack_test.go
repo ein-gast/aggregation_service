@@ -172,7 +172,7 @@ func TestBoxPutPack(t *testing.T) {
 	database.SeedProduct()
 	database.SeedBoxContent()
 
-	t.Run("Failed aggregation on double sgtins", func(t *testing.T) {
+	t.Run("Failed aggregation on double gtin", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000003JE91ALA4H5J18"]}`)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_GTIN1.Error(), "error_code": float64(1)}
 
