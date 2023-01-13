@@ -22,7 +22,9 @@ make test
 
 ## Сборка и доставка на окружения
 
-## CLI сервисв
+ ...
+
+## CLI-интерфейс сервиса
 
 ```
 service-simple wait-sql   Ожидать появления соединения с SQL-сервером
@@ -43,7 +45,7 @@ service-simple serve      Запустить сервер
  POST /pack/list-by-gtin
  * Метрики prometheus
  GET /metrics
- ```
+```
 
 ```bash
 curl http://127.0.0.1:8080/box/put-pack -H 'content-type: application/json' --data '{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18"]}' -v
