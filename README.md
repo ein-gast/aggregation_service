@@ -6,18 +6,31 @@
 
 ## Запуск
 
-Запуск из исходниковю. Каждый раз пересоздаёт базу.
+Запустить сервис из исходников для тестировния. Каждый запуск пересоздаёт базу.
 ```bash
 make start
 ```
+
+Остановить работающий сервис.
+```bash
+make stop
+```
+Запустить тесты.
+```bash
+make test
+```
+
 ## Сборка и доставка на окружения
 
 ## CLI сервисв
 
+```
+service-simple wait-sql   Ожидать появления соединения с SQL-сервером
 service-simple migrate    Создать таблицы в БД
 service-simple fresh      Пересоздать таблицы в БД
 service-simple seed       Заполнить справочник продуктов
 service-simple serve      Запустить сервер
+```
 
 ## Стркутура API
 
@@ -45,6 +58,7 @@ curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json'
 ## Особенности реализации
 
 Используются пакеты:
+
  - https://github.com/spf13/viper (конфиг)
  - https://github.com/go-chi/chi (роутер)
  - https://github.com/go-playground/validator (влидатор)
