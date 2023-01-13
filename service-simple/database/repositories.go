@@ -70,7 +70,7 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 	_, err = tx.Exec(repo.sqlInsertOp, sscc, gtin, created)
 	if err != nil {
 		tx.Rollback()
-		return errors.ERR_AGGR_SSCC1
+		return errors.ERR_AGGR_SSCC_BOX_DUPLICATE
 	}
 	if err != nil {
 		tx.Rollback()
@@ -81,7 +81,7 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 		_, err := tx.Exec(repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
 		if err != nil {
 			tx.Rollback()
-			return errors.ERR_AGGR_SSCC2
+			return errors.ERR_AGGR_SSCC_PACKS_DUPLICATE
 		}
 	}
 	err = tx.Commit()

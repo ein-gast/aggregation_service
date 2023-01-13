@@ -71,7 +71,7 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 			gtin = r_gtin
 		}
 		if gtin != r_gtin {
-			writeError(res, 1, errors.ERR_AGGR_GTIN1)
+			writeError(res, 1, errors.ERR_AGGR_BOX_MULIPLE_GTINS)
 			return
 		}
 		box_content = append(box_content, database.T_BoxRec{SGTIN: stgin, SSCC: input.SSCC})
@@ -80,7 +80,7 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 	prepo := database.NewProductRepo()
 	product, err := prepo.GetProduct(gtin)
 	if err == errors.ERR_DB_NOTFOUND {
-		writeError(res, 1, errors.ERR_AGGR_GTIN2)
+		writeError(res, 1, errors.ERR_AGGR_UNKNOWN_GTIN)
 		return
 	}
 	if err != nil {
@@ -90,7 +90,7 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 
 	if product.MaxInBox < uint(len(box_content)) {
 		// log.Println(product, len(box_content))
-		writeError(res, 1, errors.ERR_AGGR_PRODCNT)
+		writeError(res, 1, errors.ERR_AGGR_PROD_CNT_OVERFLOW)
 		return
 	}
 
