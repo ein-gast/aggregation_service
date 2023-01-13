@@ -109,7 +109,7 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 	res.Write(data)
 }
 
-func WraphandlerByMetricsMiddleware(nextHandler http.HandlerFunc) http.HandlerFunc {
+func WrapHandlerByMetricsMiddleware(nextHandler http.HandlerFunc) http.HandlerFunc {
 	return func(res http.ResponseWriter, req *http.Request) {
 		start := time.Now()
 		nextHandler(res, req)

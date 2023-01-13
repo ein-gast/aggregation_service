@@ -1,0 +1,3 @@
+TARGET_HOST=project@zwei
+TARGET_PATH=/home/project/aggregation_service
+

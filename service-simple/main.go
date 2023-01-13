@@ -27,27 +27,35 @@ func main() {
 		database.Connect()
 		database.Seed()
 	case "serve":
-		database.Connect()
-		log.Println(configs.Params)
-		server := routes.NewChiRoutes()
-		log.Println("Запускаем веб-сервер на " + extURL())
-		err := http.ListenAndServe(bindAddr(), server)
-		log.Fatal(err)
+		serve()
+	case "wait-and-serve":
+		database.WaitSQL()
+		serve()
 	default:
 		usage()
 		os.Exit(1)
 	}
 }
 
+func serve() {
+	database.Connect()
+	log.Println(configs.Params)
+	server := routes.NewChiRoutes()
+	log.Println("Запускаем веб-сервер на " + extURL())
+	err := http.ListenAndServe(bindAddr(), server)
+	log.Fatal(err)
+}
+
 func usage() {
 	fmt.Println(`
 	Изпользование:
 
-		service-simple wait-sql   Ожидать появления соединения с SQL-сервером
-		service-simple migrate    Создать таблицы в БД
-		service-simple fresh      Пересоздать таблицы в БД
-		service-simple seed       Заполнить справочник продуктов
-		service-simple serve      Запустить сервер
+		service-simple wait-sql        Ожидать появления соединения с SQL-сервером
+		service-simple migrate         Создать таблицы в БД
+		service-simple fresh           Пересоздать таблицы в БД
+		service-simple seed            Заполнить справочник продуктов
+		service-simple serve           Запустить сервер
+		service-simple wait-and-serve  wait-sql + serve
 	`)
 }
 

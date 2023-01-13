@@ -15,6 +15,7 @@ make start
 ```bash
 make stop
 ```
+
 Запустить тесты.
 ```bash
 make test
@@ -67,3 +68,6 @@ curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json'
  - https://github.com/go-chi/chi (роутер)
  - https://github.com/go-playground/validator (влидатор)
  - https://github.com/prometheus/client_golang (клиент prometheus)
+
+Тесты интеграционные деструктивные. Требуют наличия БД и портят её.
+

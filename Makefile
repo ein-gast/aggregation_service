@@ -10,3 +10,11 @@ restart: stop start
 test:
 	docker-compose up -d || exit 1
 	docker-compose exec app go test ./...
+
+image:
+	docker build -t aggregation_service:latest -f docker/Dockerfile service-simple
+	docker save aggregation_service:latest | gzip > ./build/aggregation_service.tar.gz
+
+deploy:
+	test -f ./build/aggregation_service.tar.gz || exit 1
+	./docker/deploy.sh
