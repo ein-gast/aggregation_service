@@ -2,6 +2,8 @@ package errors
 
 import "errors"
 
+var ERR_UNIMPLEMENTED = errors.New(`WIP: UNIMPLEMENTED`)
+
 var ERR_INVALID_INPUT = errors.New(`Ввод не прошел валидацию`)
 
 var ERR_AGGR_SSCC1 = errors.New(`1. Не может быть нескольких коробок с одинаковым SSCC`)
