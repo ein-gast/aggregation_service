@@ -1,0 +1,33 @@
+version: '3.7'
+services:
+  app:
+    image: golang:1.18.9-bullseye
+    working_dir: /service
+    environment:
+      BIND_ADDR : 0.0.0.0
+      BIND_PORT : 8080
+      MYSQL_HOST : mysql
+      MYSQL_PORT : 3306
+      MYSQL_DATABASE : ${DOCKER_MYSQL_DATABASE}
+      MYSQL_USER : ${DOCKER_MYSQL_USER}
+      MYSQL_PASSWORD :  ${DOCKER_MYSQL_PASSWORD}    
+    command: ./run-dev.sh
+    ports:
+      - ${DOCKER_BIND_ADDR}:${DOCKER_BIND_PORT}:8080
+
+    volumes:
+      - ./service-simple:/service
+  mysql:
+    image: mysql:8.0    
+    environment:
+      MYSQL_ROOT_PASSWORD : root
+      MYSQL_DATABASE : ${DOCKER_MYSQL_DATABASE}
+      MYSQL_USER : ${DOCKER_MYSQL_USER}
+      MYSQL_PASSWORD :  ${DOCKER_MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - 3306:3306
+
+volumes:
+  mysql-data:

@@ -1,0 +1,50 @@
+# Тестовое задание EXPERO
+
+Реализовать сервис регистрирующий по HTTP-протоколу операции упаковки товаров в коробки с упаковочных линий.
+
+[Полный текст задания](ТЗ_golang2.txt).
+
+## Запуск
+
+Запуск из исходниковю. Каждый раз пересоздаёт базу.
+```bash
+make start
+```
+## Сборка и доставка на окружения
+
+## CLI сервисв
+
+service-simple migrate    Создать таблицы в БД
+service-simple fresh      Пересоздать таблицы в БД
+service-simple seed       Заполнить справочник продуктов
+service-simple serve      Запустить сервер
+
+## Стркутура API
+
+```
+ * Агрегация
+ POST /box/put-pack
+ * Получение коробок по списку SGTIN
+ POST /box/list-by-sgtin 
+ * Получение списка всех упакованных пачек
+ POST /pack/list-by-gtin
+```
+
+```bash
+curl http://127.0.0.1:8080/box/put-pack -H 'content-type: application/json' --data '{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18"]}' -v
+```
+
+```bash
+curl http://127.0.0.1:8080/box/list-by-sgtin -H 'content-type: application/json' --data '["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]' -v
+```
+
+```bash
+curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json' --data '{"gtin": "04603988000001"}' -v
+```
+
+## Особенности реализации
+
+Используются пакеты:
+ - https://github.com/spf13/viper (конфиг)
+ - https://github.com/go-chi/chi (роутер)
+ - https://github.com/go-playground/validator (влидатор)
