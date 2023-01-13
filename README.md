@@ -41,7 +41,9 @@ service-simple serve      Запустить сервер
  POST /box/list-by-sgtin 
  * Получение списка всех упакованных пачек
  POST /pack/list-by-gtin
-```
+ * Метрики prometheus
+ GET /metrics
+ ```
 
 ```bash
 curl http://127.0.0.1:8080/box/put-pack -H 'content-type: application/json' --data '{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18"]}' -v
@@ -62,3 +64,4 @@ curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json'
  - https://github.com/spf13/viper (конфиг)
  - https://github.com/go-chi/chi (роутер)
  - https://github.com/go-playground/validator (влидатор)
+ - https://github.com/prometheus/client_golang (клиент prometheus)
