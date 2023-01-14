@@ -64,6 +64,8 @@ func (repo *ProductRepo) GetProduct(gtin T_GTIN) (T_Product, error) {
 	if err != nil {
 		return product, err
 	}
+	defer rows.Close()
+
 	if !rows.Next() {
 		return product, errors.ERR_DB_NOTFOUND
 	}
@@ -85,7 +87,7 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 	_, err = tx.Exec(repo.sqlInsertOp, sscc, gtin, created)
 	if err != nil {
 		tx.Rollback()
-		return errors.ERR_AGGR_SSCC_BOX_DUPLICATE
+		return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
 	}
 	if err != nil {
 		tx.Rollback()
@@ -96,7 +98,7 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 		_, err := tx.Exec(repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
 		if err != nil {
 			tx.Rollback()
-			return errors.ERR_AGGR_SSCC_PACKS_DUPLICATE
+			return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
 		}
 	}
 	err = tx.Commit()
@@ -113,6 +115,7 @@ func (repo *BoxContentRepo) GetBoxContent(sscc T_SSCC) ([]T_BoxRec, error) {
 	if err != nil {
 		return result, err
 	}
+	defer rows.Close()
 
 	for rows.Next() {
 		var rec T_BoxRec
@@ -139,6 +142,10 @@ func (repo *BoxContentRepo) GetPackListByGTIN(gtin T_GTIN) ([]struct {
 	}, 0, 500)
 
 	rows, err := DB().Query(repo.sqlSelectByGTIN, gtin)
+	if err != nil {
+		return result, err
+	}
+	defer rows.Close()
 
 	for rows.Next() {
 		var rec struct {

@@ -24,21 +24,21 @@ func PutPackInBox(ctx context.Context, sscc database.T_SSCC, created time.Time, 
 			gtin = r_gtin
 		}
 		if gtin != r_gtin {
-			return errors.ERR_AGGR_BOX_MULIPLE_GTINS
+			return errors.ERR_AGGR_3_BOX_MULIPLE_GTINS
 		}
 		box_content = append(box_content, database.T_BoxRec{SGTIN: stgin, SSCC: sscc})
 	}
 
 	product, err := container.ProductRepo().GetProduct(gtin)
 	if err == errors.ERR_DB_NOTFOUND {
-		return errors.ERR_AGGR_UNKNOWN_GTIN
+		return errors.ERR_AGGR_5_UNKNOWN_GTIN
 	}
 	if err != nil {
 		return err
 	}
 
 	if product.MaxInBox < uint(len(box_content)) {
-		return errors.ERR_AGGR_PROD_CNT_OVERFLOW
+		return errors.ERR_AGGR_4_PROD_CNT_OVERFLOW
 	}
 
 	err = container.BoxContentRepo().PersistBoxContent(sscc, gtin, created, box_content)

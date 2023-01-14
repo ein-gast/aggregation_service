@@ -10,13 +10,13 @@ import (
 	"time"
 )
 
-type BBoxPutPackInput struct {
+type BBoxPutPackRequest struct {
 	SSCC    database.T_SSCC    `json:"sscc" validate:"sscc" example:"000000000000000001" required:"true"`
 	Created string             `json:"created" validate:"rfc3339" required:"true"`
 	STGINs  []database.T_SGTIN `json:"sgtins" validate:"sgtins" example:"0000000000000XXXXXXXXXXXXX1" required:"true"`
 }
 
-type BoxPutPackOutput struct {
+type BoxPutPackResponse struct {
 	Ok        bool   `json:"ok" example:"true" required:"true"`
 	Error     string `json:"error,omitempty" example:"Error message"`
 	ErrorCode int    `json:"error_code,omitempty" example:"1"`
@@ -41,38 +41,38 @@ type BoxPutPackOutput struct {
 //	{"ok": true}
 func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 	ctx := context.TODO()
-	var input BBoxPutPackInput
+	var input BBoxPutPackRequest
 
 	data, err := ioutil.ReadAll(req.Body)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 	err = json.Unmarshal(data, &input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 	err = ValidateInput(input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 	created, err := time.Parse(time.RFC3339, input.Created)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	err = usecase.PutPackInBox(ctx, input.SSCC, created, input.STGINs)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	res.Header().Add("content-type", "application/json")
 	res.WriteHeader(http.StatusOK)
 
-	data, _ = json.Marshal(BoxPutPackOutput{Ok: true})
+	data, _ = json.Marshal(BoxPutPackResponse{Ok: true})
 	res.Write(data)
 }

@@ -10,7 +10,7 @@ import (
 	"net/http"
 )
 
-type PackListByGTINInput struct {
+type PackListByGTINRequest struct {
 	GTIN database.T_GTIN `json:"gtin" valid:"gtin" example:"04603988000001" required:"true"`
 }
 
@@ -28,28 +28,28 @@ type PackListByGTINInput struct {
 //	046039880000015E9FALA4L95F8,000000000000000001
 func PackListByGTIN(res http.ResponseWriter, req *http.Request) {
 	ctx := context.TODO()
-	var input PackListByGTINInput
+	var input PackListByGTINRequest
 
 	data, err := ioutil.ReadAll(req.Body)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	err = json.Unmarshal(data, &input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 	err = ValidateInput(input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	records, err := usecase.GetPackListByGTIN(ctx, input.GTIN)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 

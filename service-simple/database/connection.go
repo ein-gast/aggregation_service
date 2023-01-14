@@ -47,6 +47,7 @@ func WaitSQL() {
 		if err == nil {
 			break
 		}
+		defer db.Close()
 		time.Sleep(time.Second)
 	}
 	log.Printf("SQL-сервер появился")

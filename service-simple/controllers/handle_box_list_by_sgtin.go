@@ -9,11 +9,11 @@ import (
 	"net/http"
 )
 
-type BoxListBySGTINInput struct {
+type BoxListBySGTINRequest struct {
 	Input []database.T_SGTIN `json:"input" validate:"sgtins" example:"04603988000001JE91ALA4H5J18" required:"true"`
 }
 
-type BoxListBySGTINOutput map[database.T_SGTIN]*database.T_SSCC
+type BoxListBySGTINRespose map[database.T_SGTIN]*database.T_SSCC
 
 // * Получение коробок по списку SGTIN: на входе список SGTIN (не более 500), на выходе map с SGTIN в качестве ключа и SSCC коробки, в которой этот ключ находится,  в качестве значения, либо null, если пачка никуда не упакована
 //
@@ -26,28 +26,28 @@ type BoxListBySGTINOutput map[database.T_SGTIN]*database.T_SSCC
 // {"04603988000001IE9HALA4IBIH1": "000000000000000001", "04603988000001JE91ALA4H5J18": "000000000000000001", "04603988000001BE94ALA512B4H": null}
 func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
 	ctx := context.TODO()
-	var wrapper BoxListBySGTINInput
+	var wrapper BoxListBySGTINRequest
 
 	data, err := ioutil.ReadAll(req.Body)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	err = json.Unmarshal(data, &wrapper.Input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 	err = ValidateInput(wrapper)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
 	output, err := usecase.GetBoxListBySGTINs(ctx, wrapper.Input)
 	if err != nil {
-		writeError(res, 1, err)
+		writeError(res, err)
 		return
 	}
 
