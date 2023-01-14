@@ -31,7 +31,7 @@ import (
 // среднее время одной агрегации
 // общее время выполнения теста
 
-var n_streams uint
+var n_threads uint
 var max_boxes_count uint
 var packs_in_box uint
 var request_interval time.Duration
@@ -80,12 +80,16 @@ func init() {
 	flag.StringVar(&gtins, "gtins", "04603988000002", "список gtin разделенных через запятую, для которых создавать коробки")
 	flag.Parse()
 
-	n_streams = c
+	n_threads = c
 	max_boxes_count = n
 	packs_in_box = p
 	request_interval = time.Microsecond * time.Duration(t)
 	gtin_list = strings.Split(gtins, ",")
-	// query_count = int64(max_boxes_count) + 1
+
+	// нет смысла запускать потоков больше, чем мы хотим сделать запросов
+	if n_threads > max_boxes_count {
+		n_threads = max_boxes_count
+	}
 
 	reg := regexp.MustCompile(`^\d{14}$`)
 
@@ -98,17 +102,18 @@ func init() {
 
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
-	ctx := context.TODO()
 	param := flag.Arg(0)
 
 	switch {
 	case param == "-h" || param == "--help":
 		flag.Usage()
 	case len(param) > 0:
+		runCtx, cancel := context.WithCancel(context.Background())
 		fmt.Println("Заускаем тест для ", param)
-		startProgressbar()
+		startProgressbar(runCtx)
 		start := time.Now()
-		startBenchmark(ctx, param).Wait()
+		startBenchmark(runCtx, param).Wait()
+		cancel()
 		printResults(time.Now().Sub(start))
 	default:
 		flag.Usage()
@@ -116,30 +121,35 @@ func main() {
 	}
 }
 
-func startProgressbar() {
+func startProgressbar(ctx context.Context) {
 	go func() {
 		var count int64
 		for {
-			count = atomic.LoadInt64(&query_count)
-			fmt.Printf("[% 3d%%] (осталось %d)      \r", 100*count/int64(max_boxes_count), max_boxes_count-uint(count))
-			if count == 0 {
-				break
+			select {
+			case <-ctx.Done():
+				return
+			default:
+				count = atomic.LoadInt64(&query_count)
+				fmt.Printf("[% 3d%%] (осталось %d)      \r", 100*count/int64(max_boxes_count), max_boxes_count-uint(count))
+				if count == 0 {
+					break
+				}
+				time.Sleep(time.Second / 2)
 			}
-			time.Sleep(time.Second / 2)
 		}
 	}()
 }
 
 func startBenchmark(ctx context.Context, actionURL string) *sync.WaitGroup {
-	wg := &sync.WaitGroup{}
-	for i := uint(0); i < n_streams; i++ {
+	wg := sync.WaitGroup{}
+	for i := uint(0); i < n_threads; i++ {
 		wg.Add(1)
 		go func() {
 			requestLoop(ctx, actionURL)
 			wg.Done()
 		}()
 	}
-	return wg
+	return &wg
 }
 
 func printResults(runtime time.Duration) {
@@ -161,32 +171,49 @@ func printResults(runtime time.Duration) {
 func requestLoop(ctx context.Context, actionURL string) {
 	var resp ServiceResponse
 	var start time.Time
-	for atomic.AddInt64(&query_count, 1) < int64(max_boxes_count) {
-		start = time.Now()
-		data := strings.NewReader(createPayload(getRandomGTIN()))
-		res, err := http.Post(actionURL, "application/json", data)
-		if err != nil {
-			incStatNetErr()
-			continue
-		} else {
-			data, err := ioutil.ReadAll(res.Body)
-			if err != nil {
-				incStatParseErr()
-				continue
+loop:
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+			if atomic.AddInt64(&query_count, 1) > int64(max_boxes_count) {
+				return
 			}
-			err = json.Unmarshal(data, &resp)
+
+			start = time.Now()
+			data := strings.NewReader(createPayload(getRandomGTIN()))
+
+			request, err := http.NewRequestWithContext(ctx, http.MethodPost, actionURL, data)
 			if err != nil {
-				incStatParseErr()
-				continue
+				continue loop
 			}
-			if resp.Ok {
-				incStatOk()
-				incStatDuration(time.Now().Sub(start))
+			request.Header.Add("content-type", "application/json")
+
+			res, err := http.DefaultClient.Do(request)
+			if err != nil {
+				incStatNetErr()
+				continue loop
 			} else {
-				incStatAppErr(resp.ErrorCode)
+				data, err := ioutil.ReadAll(res.Body)
+				if err != nil {
+					incStatParseErr()
+					continue loop
+				}
+				err = json.Unmarshal(data, &resp)
+				if err != nil {
+					incStatParseErr()
+					continue loop
+				}
+				if resp.Ok {
+					incStatOk()
+					incStatDuration(time.Now().Sub(start))
+				} else {
+					incStatAppErr(resp.ErrorCode)
+				}
 			}
+			time.Sleep(request_interval)
 		}
-		time.Sleep(request_interval)
 	}
 }
 
