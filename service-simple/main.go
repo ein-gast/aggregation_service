@@ -31,23 +31,26 @@ func main() {
 		container.CreateDefault()
 		support.Seed()
 	case "serve":
+		app := container.CreateDefault()
+		app.ServiceStatus().SetLivez(true)
 		connection.Open()
-		container.CreateDefault()
-		serve()
+		serve(app)
 	case "wait-and-serve":
+		app := container.CreateDefault()
+		app.ServiceStatus().SetLivez(true)
 		connection.WaitSQL()
 		connection.Open()
-		container.CreateDefault()
-		serve()
+		serve(container.Container)
 	default:
 		flag.Usage()
 		os.Exit(1)
 	}
 }
 
-func serve() {
-	server := routes.NewChiRoutes()
+func serve(app container.AppInterface) {
+	server := routes.NewChiRoutes(app)
 	log.Println("Запускаем веб-сервер на " + extURL())
+	app.ServiceStatus().SetReadyz(true)
 	err := http.ListenAndServe(bindAddr(), server)
 	log.Fatal(err)
 }

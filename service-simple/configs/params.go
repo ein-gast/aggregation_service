@@ -28,19 +28,13 @@ func Init() {
 	viper.SetDefault("MYSQL_USER", "test")
 	viper.SetDefault("MYSQL_PASSWORD", "test")
 
-	viper.SetConfigName(".env")
-	viper.AddConfigPath(".")
-	viper.ReadInConfig()
-
-	viper.BindEnv(
-		"BIND_ADDR",
-		"BIND_PORT",
-		"MYSQL_HOST",
-		"MYSQL_PORT",
-		"MYSQL_DATABASE",
-		"MYSQL_USER",
-		"MYSQL_PASSWORD",
-	)
+	viper.BindEnv("BIND_ADDR")
+	viper.BindEnv("BIND_PORT")
+	viper.BindEnv("MYSQL_HOST")
+	viper.BindEnv("MYSQL_PORT")
+	viper.BindEnv("MYSQL_DATABASE")
+	viper.BindEnv("MYSQL_USER")
+	viper.BindEnv("MYSQL_PASSWORD")
 	viper.AutomaticEnv()
 
 	Params.APP_ENV = viper.GetString("APP_ENV")
