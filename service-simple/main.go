@@ -16,6 +16,8 @@ func main() {
 	configs.Init()
 	// ctx := context.Background()
 
+	flag.Usage = usage
+
 	flag.Parse()
 	switch flag.Arg(0) {
 	case "wait-sql":
@@ -25,20 +27,20 @@ func main() {
 	case "fresh":
 		database.Fresh()
 	case "seed":
-		database.Connect()
+		database.Open()
 		container.CreateDefault()
 		database.Seed()
 	case "serve":
-		database.Connect()
+		database.Open()
 		container.CreateDefault()
 		serve()
 	case "wait-and-serve":
 		database.WaitSQL()
-		database.Connect()
+		database.Open()
 		container.CreateDefault()
 		serve()
 	default:
-		usage()
+		flag.Usage()
 		os.Exit(1)
 	}
 }
@@ -51,15 +53,17 @@ func serve() {
 }
 
 func usage() {
-	fmt.Println(`
-	Изпользование:
+	fmt.Fprintln(flag.CommandLine.Output(), "Приложение для нагрузочного тестирования сервиса агрегации.")
+	fmt.Fprintln(flag.CommandLine.Output(), `
+Изпользование:	service-simple <команда>
 
-		service-simple wait-sql        Ожидать появления соединения с SQL-сервером
-		service-simple migrate         Создать таблицы в БД
-		service-simple fresh           Пересоздать таблицы в БД
-		service-simple seed            Заполнить справочник продуктов
-		service-simple serve           Запустить сервер
-		service-simple wait-and-serve  wait-sql + serve
+Команды:
+	wait-sql        Ожидать появления соединения с SQL-сервером
+	migrate         Создать таблицы в БД
+	fresh           Пересоздать таблицы в БД
+	seed            Заполнить справочник продуктов
+	serve           Запустить сервер
+	wait-and-serve  wait-sql + serve
 	`)
 }
 

@@ -109,7 +109,7 @@ func main() {
 		flag.Usage()
 	case len(param) > 0:
 		runCtx, cancel := context.WithCancel(context.Background())
-		fmt.Println("Заускаем тест для ", param)
+		fmt.Println("Запускаем тест для ", param)
 		startProgressbar(runCtx)
 		start := time.Now()
 		startBenchmark(runCtx, param).Wait()

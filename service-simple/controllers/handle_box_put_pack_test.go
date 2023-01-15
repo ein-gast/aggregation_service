@@ -25,7 +25,7 @@ import (
 
 func TestBoxPutPack(t *testing.T) {
 	configs.Init()
-	database.Connect()
+	database.Open()
 	container.CreateDefault()
 	// Успешное добавление
 	database.Fresh()

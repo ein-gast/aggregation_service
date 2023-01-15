@@ -27,9 +27,8 @@ func DSN() string {
 	)
 }
 
-func Connect() {
-	// user:password@tcp(host:port)/dbname?multiStatements=true
-	log.Printf("Соединение с БД %s:%s", configs.Params.MYSQL_HOST, configs.Params.MYSQL_PORT)
+func Open() {
+	log.Printf("Используем БД %s:%s", configs.Params.MYSQL_HOST, configs.Params.MYSQL_PORT)
 	db, err := sql.Open("mysql", DSN())
 	if err != nil {
 		panic(err)

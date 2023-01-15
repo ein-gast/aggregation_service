@@ -1,3 +1,6 @@
+.PHONY: default
+
+default: benchmark-bin image
 
 start:
 	docker-compose up -d
@@ -19,3 +22,10 @@ image:
 deploy:
 	test -f ./build/aggregation_service.tar.gz || exit 1
 	./docker/deploy.sh
+
+benchmark-bin:
+	go build -o ./build/benchmark ./benchmark/benchmark.go
+
+clean:
+	rm ./build/benchmark
+	rm ./build/aggregation_service.tar.gz

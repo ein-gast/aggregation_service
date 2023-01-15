@@ -25,7 +25,7 @@ import (
 
 func TestPackListByGTIN(t *testing.T) {
 	configs.Init()
-	database.Connect()
+	database.Open()
 	container.CreateDefault()
 	//
 	database.Fresh()

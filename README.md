@@ -20,19 +20,38 @@ make stop
 ```bash
 make test
 ```
+Тесты интеграционные и деструктивные. Требуют наличия БД и портят её. `docker-compose.yaml` и `.env` в исходниках настроены под тесты.
+
 
 ## Сборка и доставка на окружения
 
- ...
+Собрать docker-образ (в папку build/).
+```bash
+make image
+```
+Образ тегается `aggregation_service:latest` и сохраняется в файл `build/aggregation_service.tar.gz`
+
+ 
+Собрать docker-образ (в папку build/).
+```bash
+make deploy
+```
 
 ## CLI-интерфейс сервиса
 
 ```
-service-simple wait-sql   Ожидать появления соединения с SQL-сервером
-service-simple migrate    Создать таблицы в БД
-service-simple fresh      Пересоздать таблицы в БД
-service-simple seed       Заполнить справочник продуктов
-service-simple serve      Запустить сервер
+service-simple wait-sql        Ожидать появления соединения с SQL-сервером
+service-simple migrate         Создать таблицы в БД
+service-simple fresh           Пересоздать таблицы в БД
+service-simple seed            Заполнить справочник продуктов
+service-simple serve           Запустить сервер
+service-simple wait-and-serve  wait-sql + serve
+```
+
+Можно запускать из собранного образа:
+
+```bash
+docker run -p 8081:8080 aggregation_service:latest serve
 ```
 
 ## Стркутура API
@@ -60,10 +79,29 @@ curl http://127.0.0.1:8080/box/list-by-sgtin -H 'content-type: application/json'
 curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json' --data '{"gtin": "04603988000001"}' -v
 ```
 
+## Утилита нагрузочного тестирования
+
+Реализавана одним файлом ([benchmark.go](benchmark/benchmark.go)).
+
+Собирается и запускается отдельно о сервиса.
+
+```bash
+go build -o ./build/benchmark ./benchmark/benchmark.go
+./build/benchmark --help
+```
+
+Пример использования:
+
+```bash
+go run benchmark.go -n 5000 -gtins "04603988000003,04603988000004" http://127.0.0.1:8080/box/put-pack 
+```
+
+При генерации тестовых данных бенчмарк нумерует коробки и пачки последовательно, что приводит к большому числу ошибок повторного использования sscc и аггрегации одного sgtin в разные коробки. Желательно сбрасывать базу перед нагрузочным тестированием командами fresh и seed.
+
 ## Особенности реализации
 
 Т.к. приложение небольшое и есть требования по высокой нагрузке и высокой надёжности, то приложение спректированно больше как микросервис.
-Отдавалось предпочтение структурно простым и реализуемым меньшим количеством кода решениям.
+Отдавалось предпочтение структурно простым, реализуемым меньшим количеством кода, но в то же время хорошо пригодным к рефакторингу под любые требования, решениям.
 
 Используются пакеты:
 
@@ -72,5 +110,5 @@ curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json'
  - https://github.com/go-playground/validator (влидатор)
  - https://github.com/prometheus/client_golang (клиент prometheus)
 
-Тесты интеграционные и деструктивные. Требуют наличия БД и портят её.
+
 
