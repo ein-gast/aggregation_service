@@ -14,7 +14,6 @@ import (
 
 func main() {
 	configs.Init()
-	// ctx := context.Background()
 
 	flag.Usage = usage
 
