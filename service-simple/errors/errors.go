@@ -13,3 +13,20 @@ var ERR_AGGR_4_PROD_CNT_OVERFLOW = errors.New(`4. В одну коробку м�
 var ERR_AGGR_5_UNKNOWN_GTIN = errors.New(`5. Нельзя агрегировать пачки с неизвестным GTIN`)
 
 var ERR_DB_NOTFOUND = errors.New(`Объект отсутсвует в БД`)
+
+func GetErrorCode(err error) int {
+	switch err {
+	case ERR_AGGR_1_SSCC_BOX_DUPLICATE:
+		return 1
+	case ERR_AGGR_2_SSCC_PACKS_DUPLICATE:
+		return 2
+	case ERR_AGGR_3_BOX_MULIPLE_GTINS:
+		return 3
+	case ERR_AGGR_4_PROD_CNT_OVERFLOW:
+		return 4
+	case ERR_AGGR_5_UNKNOWN_GTIN:
+		return 5
+	default:
+		return 999
+	}
+}

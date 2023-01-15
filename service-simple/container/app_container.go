@@ -15,8 +15,8 @@ type AppInterface interface {
 }
 
 type AppContainer struct {
-	productRepo    *mysql.ProductRepo
-	boxContentRepo *mysql.BoxContentRepo
+	productRepo    repo_interface.ProductRepoInterface
+	boxContentRepo repo_interface.BoxContentRepoInterface
 	logger         *log.Logger
 }
 

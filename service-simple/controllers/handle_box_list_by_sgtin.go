@@ -50,9 +50,5 @@ func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	data, _ = json.Marshal(output)
-
-	res.Header().Add("content-type", "application/json")
-	res.WriteHeader(http.StatusOK)
-	res.Write(data)
+	writeSuccess(res, output)
 }

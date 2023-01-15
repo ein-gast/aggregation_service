@@ -3,7 +3,6 @@ package controllers
 import (
 	"expero_service/models"
 	"log"
-	"regexp"
 
 	"github.com/go-playground/validator"
 )
@@ -40,37 +39,22 @@ func ValidateInput(input interface{}) error {
 	return nil
 }
 
-func validateSGTINArray(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().([]models.T_SGTIN)
-	reg := regexp.MustCompile(`^\d{14}[\da-zA-Z]{13}$`)
-	for _, sgtin := range data {
-		if !reg.Match([]byte(sgtin)) {
-			return false
-		}
-	}
-	return true
-}
-
 func validateSGTIN(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(models.T_SGTIN)
-	reg := regexp.MustCompile(`^\d{14}[\da-zA-Z]{13}$`)
-	return reg.Match([]byte(data))
+	return models.IsValidSGTIN(fl.Field().Interface().(models.T_SGTIN))
 }
 
 func validateSSCC(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(models.T_SSCC)
-	reg := regexp.MustCompile(`^\d{18}$`)
-	return reg.Match([]byte(data))
+	return models.IsValidSSCC(fl.Field().Interface().(models.T_SSCC))
 }
 
 func validateGTIN(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(models.T_GTIN)
-	reg := regexp.MustCompile(`^\d{14}$`)
-	return reg.Match([]byte(data))
+	return models.IsValidGTIN(fl.Field().Interface().(models.T_GTIN))
 }
 
 func validateRFC3339(fl validator.FieldLevel) bool {
-	data := fl.Field().String()
-	reg := regexp.MustCompile(`^([0-9]+)-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])[Tt]([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9]|60)(\.[0-9]+)?(([Zz])|([\+|\-]([01][0-9]|2[0-3]):[0-5][0-9]))$`)
-	return reg.Match([]byte(data))
+	return models.IsValidRFC3339(fl.Field().String())
+}
+
+func validateSGTINArray(fl validator.FieldLevel) bool {
+	return models.IsValidSGTINArray(fl.Field().Interface().([]models.T_SGTIN))
 }

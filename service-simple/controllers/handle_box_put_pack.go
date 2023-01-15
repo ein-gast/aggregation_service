@@ -69,9 +69,11 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	res.Header().Add("content-type", "application/json")
-	res.WriteHeader(http.StatusOK)
+	writeSuccess(res, BoxPutPackResponse{Ok: true})
 
-	data, _ = json.Marshal(BoxPutPackResponse{Ok: true})
-	res.Write(data)
+	// res.Header().Add("content-type", "application/json")
+	// res.WriteHeader(http.StatusOK)
+
+	// data, _ = json.Marshal(BoxPutPackResponse{Ok: true})
+	// res.Write(data)
 }

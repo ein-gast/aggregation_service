@@ -17,12 +17,14 @@ type ProductRepo struct {
 }
 
 type BoxContentRepo struct {
-	db               *sql.DB
-	sqlSelect        string
-	sqlSelectByGTIN  string
-	sqlSelectBySGTIN string
-	sqlInsertOp      string
-	sqlInsertBox     string
+	db                         *sql.DB
+	sqlSelect                  string
+	sqlSelectByGTIN            string
+	sqlSelectBySGTIN           string
+	sqlSelectBySGTINinOtherBox string
+	sqlSelectDupOp             string
+	sqlInsertOp                string
+	sqlInsertBox               string
 }
 
 func NewProductRepo(db *sql.DB) *ProductRepo {
@@ -36,12 +38,14 @@ func NewProductRepo(db *sql.DB) *ProductRepo {
 
 func NewBoxContentRepo(db *sql.DB) *BoxContentRepo {
 	return &BoxContentRepo{
-		db:               db,
-		sqlSelect:        "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE sscc = ? ORDER BY sgtin",
-		sqlSelectByGTIN:  "SELECT bc.sgtin, bc.sscc FROM operation op NATURAL JOIN box_content bc WHERE op.gtin = ? ORDER BY sgtin",
-		sqlSelectBySGTIN: "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE bc.sgtin = ?",
-		sqlInsertOp:      "INSERT INTO operation (`sscc`, `gtin`, `created_at`) VALUES (?, ?, ?)",
-		sqlInsertBox:     "INSERT INTO `box_content` (`sscc`, `sgtin`) VALUES (?, ?)",
+		db:                         db,
+		sqlSelect:                  "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE sscc = ?",
+		sqlSelectByGTIN:            "SELECT bc.sgtin, bc.sscc FROM operation op NATURAL JOIN box_content bc WHERE op.gtin = ?",
+		sqlSelectBySGTIN:           "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE bc.sgtin = ?",
+		sqlSelectBySGTINinOtherBox: "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE bc.sscc != ? AND bc.sgtin = ?",
+		sqlSelectDupOp:             "SELECT `sscc` FROM operation WHERE sscc = ?",
+		sqlInsertOp:                "INSERT INTO operation (`sscc`, `gtin`, `created_at`) VALUES (?, ?, ?)",
+		sqlInsertBox:               "INSERT INTO `box_content` (`sscc`, `sgtin`) VALUES (?, ?)",
 	}
 }
 
@@ -77,21 +81,44 @@ func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T
 		return err
 	}
 
-	_, err = tx.ExecContext(ctx, repo.sqlInsertOp, sscc, gtin, created)
-	if err != nil {
+	var dup_op_sscc models.T_SSCC
+
+	err = tx.QueryRowContext(ctx, repo.sqlSelectDupOp, sscc).Scan(&dup_op_sscc)
+	switch {
+	case err != nil && err != sql.ErrNoRows:
+		tx.Rollback()
+		return err
+
+	case err == nil:
 		tx.Rollback()
 		return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
 	}
+
+	_, err = tx.ExecContext(ctx, repo.sqlInsertOp, sscc, gtin, created)
 	if err != nil {
 		tx.Rollback()
 		return err
+		// return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
 	}
 
+	var dup_box_rec models.T_BoxRec
 	for _, box_rec := range records {
-		_, err := tx.ExecContext(ctx, repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
-		if err != nil {
+
+		err := tx.QueryRowContext(ctx, repo.sqlSelectBySGTINinOtherBox, sscc, box_rec.SGTIN).Scan(&dup_box_rec.SSCC, &dup_box_rec.SGTIN)
+		switch {
+		case err != nil && err != sql.ErrNoRows:
+			tx.Rollback()
+			return err
+
+		case err == nil:
 			tx.Rollback()
 			return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
+		}
+		_, err = tx.ExecContext(ctx, repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
+		if err != nil {
+			tx.Rollback()
+			return err
+			//return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
 		}
 	}
 	err = tx.Commit()
