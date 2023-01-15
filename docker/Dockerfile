@@ -7,7 +7,7 @@ ADD go.mod go.sum /app/
 RUN go mod download && go mod verify
 
 COPY . /app
-RUN CGO_ENABLED=0 go build -v -o /usr/local/bin/aggregation_service .
+RUN CGO_ENABLED=0 go build -v -o /usr/local/bin/aggregation_service ./cmd/aggregation_service
 
 # 
 FROM golang:1.18.9-bullseye AS user

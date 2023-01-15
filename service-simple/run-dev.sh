@@ -1,7 +1,6 @@
 #!/bin/sh
 
-env
-go run . wait-sql || exit 1
-go run . fresh || exit 1
-go run . seed || exit 1
-go run . serve || exit 1
+go run ./cmd/aggregation_service wait-sql || exit 1
+go run ./cmd/aggregation_service fresh || exit 1
+go run ./cmd/aggregation_service seed || exit 1
+go run ./cmd/aggregation_service serve || exit 1
