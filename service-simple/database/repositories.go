@@ -1,22 +1,24 @@
 package database
 
 import (
+	"context"
 	"expero_service/errors"
+	"expero_service/models"
 	"time"
 )
 
 type ProductRepoInterface interface {
-	PersistProduct(product T_Product) error
-	GetProduct(gtin T_GTIN) (T_Product, error)
+	PersistProduct(ctx context.Context, product models.T_Product) error
+	GetProduct(ctx context.Context, gtin models.T_GTIN) (models.T_Product, error)
 }
 
 type BoxContentRepoInterface interface {
-	PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created time.Time, records []T_BoxRec) error
-	GetBoxContent(sscc T_SSCC) ([]T_BoxRec, error)
-	GetBoxListForSGTINs(sgtins []T_SGTIN) (map[T_SGTIN]*T_SSCC, error)
-	GetPackListByGTIN(gtin T_GTIN) ([]struct {
-		SGTIN T_SGTIN
-		SSCC  T_SSCC
+	PersistBoxContent(ctx context.Context, sscc models.T_SSCC, gtin models.T_GTIN, created time.Time, records []models.T_BoxRec) error
+	GetBoxContent(ctx context.Context, sscc models.T_SSCC) ([]models.T_BoxRec, error)
+	GetBoxListForSGTINs(ctx context.Context, sgtins []models.T_SGTIN) (map[models.T_SGTIN]*models.T_SSCC, error)
+	GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) ([]struct {
+		SGTIN models.T_SGTIN
+		SSCC  models.T_SSCC
 	}, error)
 }
 
@@ -52,15 +54,15 @@ func NewBoxContentRepo() *BoxContentRepo {
 	}
 }
 
-func (repo *ProductRepo) PersistProduct(product T_Product) error {
-	_, err := DB().Exec(repo.sqlInsert, product.GTIN, product.Name, product.MaxInBox)
+func (repo *ProductRepo) PersistProduct(ctx context.Context, product models.T_Product) error {
+	_, err := DB().ExecContext(ctx, repo.sqlInsert, product.GTIN, product.Name, product.MaxInBox)
 	return err
 }
 
-func (repo *ProductRepo) GetProduct(gtin T_GTIN) (T_Product, error) {
-	product := T_Product{}
+func (repo *ProductRepo) GetProduct(ctx context.Context, gtin models.T_GTIN) (models.T_Product, error) {
+	product := models.T_Product{}
 
-	rows, err := DB().Query(repo.sqlSelect, gtin)
+	rows, err := DB().QueryContext(ctx, repo.sqlSelect, gtin)
 	if err != nil {
 		return product, err
 	}
@@ -77,14 +79,14 @@ func (repo *ProductRepo) GetProduct(gtin T_GTIN) (T_Product, error) {
 	return product, err
 }
 
-func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created time.Time, records []T_BoxRec) error {
-	tx, err := DB().Begin()
+func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T_SSCC, gtin models.T_GTIN, created time.Time, records []models.T_BoxRec) error {
+	tx, err := DB().BeginTx(ctx, nil)
 	if err != nil {
 		tx.Rollback()
 		return err
 	}
 
-	_, err = tx.Exec(repo.sqlInsertOp, sscc, gtin, created)
+	_, err = tx.ExecContext(ctx, repo.sqlInsertOp, sscc, gtin, created)
 	if err != nil {
 		tx.Rollback()
 		return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
@@ -95,7 +97,7 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 	}
 
 	for _, box_rec := range records {
-		_, err := tx.Exec(repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
+		_, err := tx.ExecContext(ctx, repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
 		if err != nil {
 			tx.Rollback()
 			return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
@@ -108,17 +110,17 @@ func (repo *BoxContentRepo) PersistBoxContent(sscc T_SSCC, gtin T_GTIN, created 
 	return nil
 }
 
-func (repo *BoxContentRepo) GetBoxContent(sscc T_SSCC) ([]T_BoxRec, error) {
-	result := make([]T_BoxRec, 0, 500)
+func (repo *BoxContentRepo) GetBoxContent(ctx context.Context, sscc models.T_SSCC) ([]models.T_BoxRec, error) {
+	result := make([]models.T_BoxRec, 0, 500)
 
-	rows, err := DB().Query(repo.sqlSelect, sscc)
+	rows, err := DB().QueryContext(ctx, repo.sqlSelect, sscc)
 	if err != nil {
 		return result, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var rec T_BoxRec
+		var rec models.T_BoxRec
 		err := rows.Scan(&rec.SGTIN, &rec.SSCC)
 		if err != nil {
 			return result, err
@@ -132,16 +134,16 @@ func (repo *BoxContentRepo) GetBoxContent(sscc T_SSCC) ([]T_BoxRec, error) {
 	return result, nil
 }
 
-func (repo *BoxContentRepo) GetPackListByGTIN(gtin T_GTIN) ([]struct {
-	SGTIN T_SGTIN
-	SSCC  T_SSCC
+func (repo *BoxContentRepo) GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) ([]struct {
+	SGTIN models.T_SGTIN
+	SSCC  models.T_SSCC
 }, error) {
 	result := make([]struct {
-		SGTIN T_SGTIN
-		SSCC  T_SSCC
+		SGTIN models.T_SGTIN
+		SSCC  models.T_SSCC
 	}, 0, 500)
 
-	rows, err := DB().Query(repo.sqlSelectByGTIN, gtin)
+	rows, err := DB().QueryContext(ctx, repo.sqlSelectByGTIN, gtin)
 	if err != nil {
 		return result, err
 	}
@@ -149,8 +151,8 @@ func (repo *BoxContentRepo) GetPackListByGTIN(gtin T_GTIN) ([]struct {
 
 	for rows.Next() {
 		var rec struct {
-			SGTIN T_SGTIN
-			SSCC  T_SSCC
+			SGTIN models.T_SGTIN
+			SSCC  models.T_SSCC
 		}
 		err := rows.Scan(&rec.SGTIN, &rec.SSCC)
 		if err != nil {
@@ -165,19 +167,19 @@ func (repo *BoxContentRepo) GetPackListByGTIN(gtin T_GTIN) ([]struct {
 	return result, nil
 }
 
-func (repo *BoxContentRepo) GetBoxListForSGTINs(sgtins []T_SGTIN) (map[T_SGTIN]*T_SSCC, error) {
-	result := make(map[T_SGTIN]*T_SSCC, len(sgtins)*50)
+func (repo *BoxContentRepo) GetBoxListForSGTINs(ctx context.Context, sgtins []models.T_SGTIN) (map[models.T_SGTIN]*models.T_SSCC, error) {
+	result := make(map[models.T_SGTIN]*models.T_SSCC, len(sgtins)*50)
 
 	for _, sgtin := range sgtins {
-		rows, err := DB().Query(repo.sqlSelectBySGTIN, sgtin)
+		rows, err := DB().QueryContext(ctx, repo.sqlSelectBySGTIN, sgtin)
 		if err != nil {
 			return result, err
 		}
 
 		result[sgtin] = nil
 		for rows.Next() {
-			var r_stgin T_SGTIN
-			var r_sscc T_SSCC
+			var r_stgin models.T_SGTIN
+			var r_sscc models.T_SSCC
 
 			err := rows.Scan(&r_stgin, &r_sscc)
 			if err != nil {

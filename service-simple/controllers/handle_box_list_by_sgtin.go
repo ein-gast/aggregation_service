@@ -3,17 +3,17 @@ package controllers
 import (
 	"context"
 	"encoding/json"
-	"expero_service/database"
+	"expero_service/models"
 	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
 )
 
 type BoxListBySGTINRequest struct {
-	Input []database.T_SGTIN `json:"input" validate:"sgtins" example:"04603988000001JE91ALA4H5J18" required:"true"`
+	Input []models.T_SGTIN `json:"input" validate:"sgtins" example:"04603988000001JE91ALA4H5J18" required:"true"`
 }
 
-type BoxListBySGTINRespose map[database.T_SGTIN]*database.T_SSCC
+type BoxListBySGTINRespose map[models.T_SGTIN]*models.T_SSCC
 
 // * Получение коробок по списку SGTIN: на входе список SGTIN (не более 500), на выходе map с SGTIN в качестве ключа и SSCC коробки, в которой этот ключ находится,  в качестве значения, либо null, если пачка никуда не упакована
 //

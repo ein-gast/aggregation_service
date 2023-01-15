@@ -4,14 +4,14 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
-	"expero_service/database"
+	"expero_service/models"
 	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
 )
 
 type PackListByGTINRequest struct {
-	GTIN database.T_GTIN `json:"gtin" valid:"gtin" example:"04603988000001" required:"true"`
+	GTIN models.T_GTIN `json:"gtin" valid:"gtin" example:"04603988000001" required:"true"`
 }
 
 // Получение списка всех упакованных пачек и их коробок для указанного GTIN в формате csv:

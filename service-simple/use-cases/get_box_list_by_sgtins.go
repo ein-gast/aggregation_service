@@ -3,11 +3,11 @@ package usecase
 import (
 	"context"
 	"expero_service/container"
-	"expero_service/database"
+	"expero_service/models"
 )
 
-type BoxListBySGTINs map[database.T_SGTIN]*database.T_SSCC
+type BoxListBySGTINs map[models.T_SGTIN]*models.T_SSCC
 
-func GetBoxListBySGTINs(ctx context.Context, sgtins []database.T_SGTIN) (BoxListBySGTINs, error) {
-	return container.Container.BoxContentRepo().GetBoxListForSGTINs(sgtins)
+func GetBoxListBySGTINs(ctx context.Context, sgtins []models.T_SGTIN) (BoxListBySGTINs, error) {
+	return container.Container.BoxContentRepo().GetBoxListForSGTINs(ctx, sgtins)
 }

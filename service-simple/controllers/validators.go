@@ -1,7 +1,7 @@
 package controllers
 
 import (
-	"expero_service/database"
+	"expero_service/models"
 	"log"
 	"regexp"
 
@@ -41,7 +41,7 @@ func ValidateInput(input interface{}) error {
 }
 
 func validateSGTINArray(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().([]database.T_SGTIN)
+	data := fl.Field().Interface().([]models.T_SGTIN)
 	reg := regexp.MustCompile(`^\d{14}[\da-zA-Z]{13}$`)
 	for _, sgtin := range data {
 		if !reg.Match([]byte(sgtin)) {
@@ -52,19 +52,19 @@ func validateSGTINArray(fl validator.FieldLevel) bool {
 }
 
 func validateSGTIN(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(database.T_SGTIN)
+	data := fl.Field().Interface().(models.T_SGTIN)
 	reg := regexp.MustCompile(`^\d{14}[\da-zA-Z]{13}$`)
 	return reg.Match([]byte(data))
 }
 
 func validateSSCC(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(database.T_SSCC)
+	data := fl.Field().Interface().(models.T_SSCC)
 	reg := regexp.MustCompile(`^\d{18}$`)
 	return reg.Match([]byte(data))
 }
 
 func validateGTIN(fl validator.FieldLevel) bool {
-	data := fl.Field().Interface().(database.T_GTIN)
+	data := fl.Field().Interface().(models.T_GTIN)
 	reg := regexp.MustCompile(`^\d{14}$`)
 	return reg.Match([]byte(data))
 }

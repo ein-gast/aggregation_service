@@ -29,8 +29,7 @@ func TestPackListByGTIN(t *testing.T) {
 	container.CreateDefault()
 	//
 	database.Fresh()
-	database.SeedProduct()
-	database.SeedBoxContent()
+	database.SeedForTests()
 
 	t.Run("Simple data request", func(t *testing.T) {
 		req := strings.NewReader(`{"gtin": "04603988000002"}`)

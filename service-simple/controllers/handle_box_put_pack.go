@@ -3,7 +3,7 @@ package controllers
 import (
 	"context"
 	"encoding/json"
-	"expero_service/database"
+	"expero_service/models"
 	usecase "expero_service/use-cases"
 	"io/ioutil"
 	"net/http"
@@ -11,9 +11,9 @@ import (
 )
 
 type BBoxPutPackRequest struct {
-	SSCC    database.T_SSCC    `json:"sscc" validate:"sscc" example:"000000000000000001" required:"true"`
-	Created string             `json:"created" validate:"rfc3339" required:"true"`
-	STGINs  []database.T_SGTIN `json:"sgtins" validate:"sgtins" example:"0000000000000XXXXXXXXXXXXX1" required:"true"`
+	SSCC    models.T_SSCC    `json:"sscc" validate:"sscc" example:"000000000000000001" required:"true"`
+	Created string           `json:"created" validate:"rfc3339" required:"true"`
+	STGINs  []models.T_SGTIN `json:"sgtins" validate:"sgtins" example:"0000000000000XXXXXXXXXXXXX1" required:"true"`
 }
 
 type BoxPutPackResponse struct {

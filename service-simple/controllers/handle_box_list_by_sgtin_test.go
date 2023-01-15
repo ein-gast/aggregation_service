@@ -28,8 +28,7 @@ func TestBoxListBySGTIN(t *testing.T) {
 	container.CreateDefault()
 	//
 	database.Fresh()
-	database.SeedProduct()
-	database.SeedBoxContent()
+	database.SeedForTests()
 
 	t.Run("Successfull box list", func(t *testing.T) {
 		req := strings.NewReader(`["04603988000002IE9HALA4IBIH1", "04603988000002JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]`)
