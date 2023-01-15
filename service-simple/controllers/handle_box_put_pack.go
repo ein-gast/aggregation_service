@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"context"
 	"encoding/json"
 	"expero_service/models"
 	usecase "expero_service/use-cases"
@@ -40,7 +39,7 @@ type BoxPutPackResponse struct {
 //	application/json:
 //	{"ok": true}
 func BoxPutPack(res http.ResponseWriter, req *http.Request) {
-	ctx := context.TODO()
+	ctx := req.Context()
 	var input BBoxPutPackRequest
 
 	data, err := ioutil.ReadAll(req.Body)

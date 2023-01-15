@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"context"
 	"encoding/json"
 	"expero_service/models"
 	usecase "expero_service/use-cases"
@@ -25,9 +24,9 @@ type BoxListBySGTINRespose map[models.T_SGTIN]*models.T_SSCC
 // application/json
 // {"04603988000001IE9HALA4IBIH1": "000000000000000001", "04603988000001JE91ALA4H5J18": "000000000000000001", "04603988000001BE94ALA512B4H": null}
 func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
-	ctx := context.TODO()
+	ctx := req.Context()
 	var wrapper BoxListBySGTINRequest
-
+	req.Context()
 	data, err := ioutil.ReadAll(req.Body)
 	if err != nil {
 		writeError(res, err)

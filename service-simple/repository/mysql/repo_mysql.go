@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"expero_service/errors"
 	"expero_service/models"
+	"expero_service/repository/repo_interface"
 	"time"
 )
 
@@ -124,35 +125,34 @@ func (repo *BoxContentRepo) GetBoxContent(ctx context.Context, sscc models.T_SSC
 	return result, nil
 }
 
-func (repo *BoxContentRepo) GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) ([]struct {
-	SGTIN models.T_SGTIN
-	SSCC  models.T_SSCC
-}, error) {
-	result := make([]struct {
-		SGTIN models.T_SGTIN
-		SSCC  models.T_SSCC
-	}, 0, 500)
+func (repo *BoxContentRepo) GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) (chan repo_interface.PackInBox, error) {
+	result := make(chan repo_interface.PackInBox, 500)
 
 	rows, err := repo.db.QueryContext(ctx, repo.sqlSelectByGTIN, gtin)
 	if err != nil {
 		return result, err
 	}
-	defer rows.Close()
 
-	for rows.Next() {
-		var rec struct {
-			SGTIN models.T_SGTIN
-			SSCC  models.T_SSCC
+	go func() {
+		defer rows.Close()
+		defer close(result)
+		for rows.Next() {
+			var rec repo_interface.PackInBox
+			select {
+			case <-ctx.Done():
+				return
+			default:
+				err := rows.Scan(&rec.SGTIN, &rec.SSCC)
+				if err != nil {
+					return
+				}
+				result <- rec
+			}
 		}
-		err := rows.Scan(&rec.SGTIN, &rec.SSCC)
-		if err != nil {
-			return result, err
+		if err = rows.Err(); err != nil {
+			return
 		}
-		result = append(result, rec)
-	}
-	if err = rows.Err(); err != nil {
-		return result, err
-	}
+	}()
 
 	return result, nil
 }
