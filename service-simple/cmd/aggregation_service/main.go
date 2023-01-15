@@ -31,15 +31,15 @@ func main() {
 		container.CreateDefault()
 		support.Seed()
 	case "serve":
+		connection.Open()
 		app := container.CreateDefault()
 		app.ServiceStatus().SetLivez(true)
-		connection.Open()
 		serve(app)
 	case "wait-and-serve":
-		app := container.CreateDefault()
-		app.ServiceStatus().SetLivez(true)
 		connection.WaitSQL()
 		connection.Open()
+		app := container.CreateDefault()
+		app.ServiceStatus().SetLivez(true)
 		serve(container.Container)
 	default:
 		flag.Usage()
@@ -58,7 +58,7 @@ func serve(app container.AppInterface) {
 func usage() {
 	fmt.Fprintln(flag.CommandLine.Output(), "Приложение для нагрузочного тестирования сервиса агрегации.")
 	fmt.Fprintln(flag.CommandLine.Output(), `
-Изпользование:	service-simple <команда>
+Изпользование:	aggregation_service <команда>
 
 Команды:
 	wait-sql        Ожидать появления соединения с SQL-сервером

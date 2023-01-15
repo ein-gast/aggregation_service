@@ -40,12 +40,12 @@ make deploy
 ## CLI-интерфейс сервиса
 
 ```
-service-simple wait-sql        Ожидать появления соединения с SQL-сервером
-service-simple migrate         Создать таблицы в БД
-service-simple fresh           Пересоздать таблицы в БД
-service-simple seed            Заполнить справочник продуктов
-service-simple serve           Запустить сервер
-service-simple wait-and-serve  wait-sql + serve
+aggregation_service wait-sql        Ожидать появления соединения с SQL-сервером
+aggregation_service migrate         Создать таблицы в БД
+aggregation_service fresh           Пересоздать таблицы в БД
+aggregation_service seed            Заполнить справочник продуктов
+aggregation_service serve           Запустить сервер
+aggregation_service wait-and-serve  wait-sql + serve
 ```
 
 Можно запускать из собранного образа:

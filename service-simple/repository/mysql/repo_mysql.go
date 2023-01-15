@@ -6,6 +6,8 @@ import (
 	"expero_service/errors"
 	"expero_service/models"
 	"expero_service/repository/repo_interface"
+	"regexp"
+	"strings"
 	"time"
 )
 
@@ -49,6 +51,21 @@ func NewBoxContentRepo(db *sql.DB) *BoxContentRepo {
 	}
 }
 
+var regMysqlCode = regexp.MustCompile(`^error \d+`)
+
+func isMySQLErrorUniqueConstarin(err error) bool {
+	// see https://dev.mysql.com/doc/mysql-errors/8.0/en/server-error-reference.html
+	match := regMysqlCode.Find([]byte(strings.ToLower(err.Error())))
+	if match == nil {
+		return false
+	}
+	switch string(match) {
+	case `error 1062`, `error 1169`:
+		return true
+	}
+	return false
+}
+
 func (repo *ProductRepo) PersistProduct(ctx context.Context, product models.T_Product) error {
 	_, err := repo.db.ExecContext(ctx, repo.sqlInsert, product.GTIN, product.Name, product.MaxInBox)
 	return err
@@ -57,21 +74,19 @@ func (repo *ProductRepo) PersistProduct(ctx context.Context, product models.T_Pr
 func (repo *ProductRepo) GetProduct(ctx context.Context, gtin models.T_GTIN) (models.T_Product, error) {
 	product := models.T_Product{}
 
-	rows, err := repo.db.QueryContext(ctx, repo.sqlSelect, gtin)
-	if err != nil {
-		return product, err
+	row := repo.db.QueryRowContext(ctx, repo.sqlSelect, gtin)
+	if row.Err() != nil {
+		return product, row.Err()
 	}
-	defer rows.Close()
 
-	if !rows.Next() {
+	err := row.Scan(&product.GTIN, &product.Name, &product.MaxInBox)
+	if err == sql.ErrNoRows {
 		return product, errors.ERR_DB_NOTFOUND
 	}
-
-	err = rows.Scan(&product.GTIN, &product.Name, &product.MaxInBox)
 	if err != nil {
 		return product, err
 	}
-	return product, err
+	return product, nil
 }
 
 func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T_SSCC, gtin models.T_GTIN, created time.Time, records []models.T_BoxRec) error {
@@ -81,44 +96,25 @@ func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T
 		return err
 	}
 
-	var dup_op_sscc models.T_SSCC
-
-	err = tx.QueryRowContext(ctx, repo.sqlSelectDupOp, sscc).Scan(&dup_op_sscc)
-	switch {
-	case err != nil && err != sql.ErrNoRows:
-		tx.Rollback()
-		return err
-
-	case err == nil:
-		tx.Rollback()
-		return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
-	}
-
 	_, err = tx.ExecContext(ctx, repo.sqlInsertOp, sscc, gtin, created)
 	if err != nil {
 		tx.Rollback()
-		return err
-		// return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
+		if isMySQLErrorUniqueConstarin(err) {
+			return errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE
+		} else {
+			return err
+		}
 	}
 
-	var dup_box_rec models.T_BoxRec
 	for _, box_rec := range records {
-
-		err := tx.QueryRowContext(ctx, repo.sqlSelectBySGTINinOtherBox, sscc, box_rec.SGTIN).Scan(&dup_box_rec.SSCC, &dup_box_rec.SGTIN)
-		switch {
-		case err != nil && err != sql.ErrNoRows:
-			tx.Rollback()
-			return err
-
-		case err == nil:
-			tx.Rollback()
-			return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
-		}
 		_, err = tx.ExecContext(ctx, repo.sqlInsertBox, box_rec.SSCC, box_rec.SGTIN)
 		if err != nil {
 			tx.Rollback()
-			return err
-			//return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
+			if isMySQLErrorUniqueConstarin(err) {
+				return errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE
+			} else {
+				return err
+			}
 		}
 	}
 	err = tx.Commit()
