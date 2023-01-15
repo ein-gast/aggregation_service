@@ -5,7 +5,8 @@ import (
 	"encoding/json"
 	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database"
+	"expero_service/database/connection"
+	"expero_service/database/support"
 	"expero_service/errors"
 	"expero_service/models"
 	"fmt"
@@ -27,11 +28,11 @@ import (
 
 func TestBoxPutPack(t *testing.T) {
 	configs.Init()
-	database.Open()
+	connection.Open()
 	container.CreateDefault()
 	// Успешное добавление
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Successfull aggregation", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000002", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001KE91ALA517K1J", "046039880000015E9FALA4L95F8"]}`)
@@ -75,7 +76,7 @@ func TestBoxPutPack(t *testing.T) {
 			t.Error("Bad response data:", string(respData))
 		}
 
-		actual_db, err := database.NewBoxContentRepo().GetBoxContent(context.Background(), models.T_SSCC("000000000000000002"))
+		actual_db, err := container.Container.BoxContentRepo().GetBoxContent(context.Background(), models.T_SSCC("000000000000000002"))
 		if !reflect.DeepEqual(expected_db, actual_db) {
 			t.Error("Bad database data:", actual_db)
 		}
@@ -83,8 +84,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 1. Не может быть нескольких коробок с одинаковым SSCC
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Failed aggregation on double sscc", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001KE91ALA517K1J", "046039880000015E9FALA4L95F8"]}`)
@@ -125,8 +126,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 2. Одна и та же пачка может быть агрегирована только в одну коробку
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Failed aggregation on double sgtins", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000003", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000002IE9HALA4IBIH1", "04603988000002JE91ALA4H5J18"]}`)
@@ -166,8 +167,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 3. В одну коробку можно упаковывать только пачки с одинаковым GTIN
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Failed aggregation on double gtin", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000003JE91ALA4H5J18"]}`)
@@ -208,8 +209,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 4. В одну коробку можно упаковать только N штук пачек, где N задается в справочнике продуктов
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Failed aggregation on MaxInBox overflow", func(t *testing.T) {
 		inData := `{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001XXXXXXXXXX000"`
@@ -256,8 +257,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// (+)5. Нельзя агрегировать пачки с неизвестным GTIN
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Failed aggregation on unknown GTIN", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["05550000000001XXXXXXXXXX000"]}`)

@@ -3,7 +3,8 @@ package controllers
 import (
 	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database"
+	"expero_service/database/connection"
+	"expero_service/database/support"
 	"io"
 	"log"
 	"net/http"
@@ -25,11 +26,11 @@ import (
 
 func TestPackListByGTIN(t *testing.T) {
 	configs.Init()
-	database.Open()
+	connection.Open()
 	container.CreateDefault()
 	//
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Simple data request", func(t *testing.T) {
 		req := strings.NewReader(`{"gtin": "04603988000002"}`)

@@ -3,7 +3,8 @@ package main
 import (
 	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database"
+	"expero_service/database/connection"
+	"expero_service/database/support"
 	"expero_service/routes"
 	"flag"
 	"fmt"
@@ -20,22 +21,22 @@ func main() {
 	flag.Parse()
 	switch flag.Arg(0) {
 	case "wait-sql":
-		database.WaitSQL()
+		connection.WaitSQL()
 	case "migrate":
-		database.Migrate()
+		support.Migrate()
 	case "fresh":
-		database.Fresh()
+		support.Fresh()
 	case "seed":
-		database.Open()
+		connection.Open()
 		container.CreateDefault()
-		database.Seed()
+		support.Seed()
 	case "serve":
-		database.Open()
+		connection.Open()
 		container.CreateDefault()
 		serve()
 	case "wait-and-serve":
-		database.WaitSQL()
-		database.Open()
+		connection.WaitSQL()
+		connection.Open()
 		container.CreateDefault()
 		serve()
 	default:

@@ -1,34 +1,22 @@
-package database
+package mysql
 
 import (
 	"context"
+	"database/sql"
 	"expero_service/errors"
 	"expero_service/models"
 	"time"
 )
 
-type ProductRepoInterface interface {
-	PersistProduct(ctx context.Context, product models.T_Product) error
-	GetProduct(ctx context.Context, gtin models.T_GTIN) (models.T_Product, error)
-}
-
-type BoxContentRepoInterface interface {
-	PersistBoxContent(ctx context.Context, sscc models.T_SSCC, gtin models.T_GTIN, created time.Time, records []models.T_BoxRec) error
-	GetBoxContent(ctx context.Context, sscc models.T_SSCC) ([]models.T_BoxRec, error)
-	GetBoxListForSGTINs(ctx context.Context, sgtins []models.T_SGTIN) (map[models.T_SGTIN]*models.T_SSCC, error)
-	GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) ([]struct {
-		SGTIN models.T_SGTIN
-		SSCC  models.T_SSCC
-	}, error)
-}
-
 type ProductRepo struct {
+	db           *sql.DB
 	sqlSelect    string
 	sqlSelectAll string
 	sqlInsert    string
 }
 
 type BoxContentRepo struct {
+	db               *sql.DB
 	sqlSelect        string
 	sqlSelectByGTIN  string
 	sqlSelectBySGTIN string
@@ -36,16 +24,18 @@ type BoxContentRepo struct {
 	sqlInsertBox     string
 }
 
-func NewProductRepo() *ProductRepo {
+func NewProductRepo(db *sql.DB) *ProductRepo {
 	return &ProductRepo{
+		db:           db,
 		sqlSelect:    "SELECT * FROM product WHERE `gtin`=?",
 		sqlSelectAll: "SELECT * FROM product",
 		sqlInsert:    "INSERT IGNORE INTO product (`gtin`, `name`, `max_in_box`) VALUES (?, ?, ?)",
 	}
 }
 
-func NewBoxContentRepo() *BoxContentRepo {
+func NewBoxContentRepo(db *sql.DB) *BoxContentRepo {
 	return &BoxContentRepo{
+		db:               db,
 		sqlSelect:        "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE sscc = ? ORDER BY sgtin",
 		sqlSelectByGTIN:  "SELECT bc.sgtin, bc.sscc FROM operation op NATURAL JOIN box_content bc WHERE op.gtin = ? ORDER BY sgtin",
 		sqlSelectBySGTIN: "SELECT bc.sgtin, bc.sscc FROM box_content bc WHERE bc.sgtin = ?",
@@ -55,14 +45,14 @@ func NewBoxContentRepo() *BoxContentRepo {
 }
 
 func (repo *ProductRepo) PersistProduct(ctx context.Context, product models.T_Product) error {
-	_, err := DB().ExecContext(ctx, repo.sqlInsert, product.GTIN, product.Name, product.MaxInBox)
+	_, err := repo.db.ExecContext(ctx, repo.sqlInsert, product.GTIN, product.Name, product.MaxInBox)
 	return err
 }
 
 func (repo *ProductRepo) GetProduct(ctx context.Context, gtin models.T_GTIN) (models.T_Product, error) {
 	product := models.T_Product{}
 
-	rows, err := DB().QueryContext(ctx, repo.sqlSelect, gtin)
+	rows, err := repo.db.QueryContext(ctx, repo.sqlSelect, gtin)
 	if err != nil {
 		return product, err
 	}
@@ -80,7 +70,7 @@ func (repo *ProductRepo) GetProduct(ctx context.Context, gtin models.T_GTIN) (mo
 }
 
 func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T_SSCC, gtin models.T_GTIN, created time.Time, records []models.T_BoxRec) error {
-	tx, err := DB().BeginTx(ctx, nil)
+	tx, err := repo.db.BeginTx(ctx, nil)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -113,7 +103,7 @@ func (repo *BoxContentRepo) PersistBoxContent(ctx context.Context, sscc models.T
 func (repo *BoxContentRepo) GetBoxContent(ctx context.Context, sscc models.T_SSCC) ([]models.T_BoxRec, error) {
 	result := make([]models.T_BoxRec, 0, 500)
 
-	rows, err := DB().QueryContext(ctx, repo.sqlSelect, sscc)
+	rows, err := repo.db.QueryContext(ctx, repo.sqlSelect, sscc)
 	if err != nil {
 		return result, err
 	}
@@ -143,7 +133,7 @@ func (repo *BoxContentRepo) GetPackListByGTIN(ctx context.Context, gtin models.T
 		SSCC  models.T_SSCC
 	}, 0, 500)
 
-	rows, err := DB().QueryContext(ctx, repo.sqlSelectByGTIN, gtin)
+	rows, err := repo.db.QueryContext(ctx, repo.sqlSelectByGTIN, gtin)
 	if err != nil {
 		return result, err
 	}
@@ -171,7 +161,7 @@ func (repo *BoxContentRepo) GetBoxListForSGTINs(ctx context.Context, sgtins []mo
 	result := make(map[models.T_SGTIN]*models.T_SSCC, len(sgtins)*50)
 
 	for _, sgtin := range sgtins {
-		rows, err := DB().QueryContext(ctx, repo.sqlSelectBySGTIN, sgtin)
+		rows, err := repo.db.QueryContext(ctx, repo.sqlSelectBySGTIN, sgtin)
 		if err != nil {
 			return result, err
 		}

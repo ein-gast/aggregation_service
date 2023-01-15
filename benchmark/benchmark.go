@@ -165,7 +165,7 @@ func printResults(runtime time.Duration) {
 		fmt.Printf("среднее время одной агрегации: %d миллисек.", uint64(results.sum_ok_time/time.Millisecond)/results.count_ok)
 		fmt.Println()
 	}
-	fmt.Println("время выполнени теста:", float64(runtime/time.Second), " сек.")
+	fmt.Println("время выполнения теста:", float64(runtime/time.Second), " сек.")
 }
 
 func requestLoop(ctx context.Context, actionURL string) {

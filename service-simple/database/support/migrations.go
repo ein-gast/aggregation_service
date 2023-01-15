@@ -1,6 +1,7 @@
-package database
+package support
 
 import (
+	"expero_service/database/connection"
 	"log"
 
 	"github.com/golang-migrate/migrate/v4"
@@ -70,7 +71,7 @@ func createMigrator() *migrate.Migrate {
 		panic(err)
 	}
 
-	m, err := migrate.NewWithSourceInstance("go-bindata", data, "mysql://"+DSN())
+	m, err := migrate.NewWithSourceInstance("go-bindata", data, "mysql://"+connection.DSN())
 	if err != nil {
 		panic(err)
 	}

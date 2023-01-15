@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database"
+	"expero_service/database/connection"
+	"expero_service/database/support"
 	"io"
 	"log"
 	"net/http"
@@ -24,11 +25,11 @@ import (
 
 func TestBoxListBySGTIN(t *testing.T) {
 	configs.Init()
-	database.Open()
+	connection.Open()
 	container.CreateDefault()
 	//
-	database.Fresh()
-	database.SeedForTests()
+	support.Fresh()
+	support.SeedForTests()
 
 	t.Run("Successfull box list", func(t *testing.T) {
 		req := strings.NewReader(`["04603988000002IE9HALA4IBIH1", "04603988000002JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]`)
