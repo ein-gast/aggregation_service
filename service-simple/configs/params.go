@@ -28,6 +28,7 @@ func LoadParams() Params {
 	viper.SetDefault("MYSQL_USER", "test")
 	viper.SetDefault("MYSQL_PASSWORD", "test")
 
+	viper.BindEnv("APP_ENV")
 	viper.BindEnv("BIND_ADDR")
 	viper.BindEnv("BIND_PORT")
 	viper.BindEnv("MYSQL_HOST")

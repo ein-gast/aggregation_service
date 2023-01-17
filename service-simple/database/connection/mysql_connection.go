@@ -43,7 +43,7 @@ func (db *DBService) DB() *sql.DB {
 
 func (db *DBService) DSN() string {
 	return fmt.Sprintf(
-		"%s:%s@tcp(%s:%s)/%s?multiStatements=true",
+		"%s:%s@tcp(%s:%s)/%s?multiStatements=true&autocommit=1",
 		db.params.MYSQL_USER,
 		db.params.MYSQL_PASSWORD,
 		db.params.MYSQL_HOST,
