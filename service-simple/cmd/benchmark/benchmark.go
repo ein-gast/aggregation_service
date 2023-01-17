@@ -171,6 +171,7 @@ func printResults(runtime time.Duration) {
 func requestLoop(ctx context.Context, actionURL string) {
 	var resp ServiceResponse
 	var start time.Time
+	client := http.Client{}
 loop:
 	for {
 		select {
@@ -190,7 +191,7 @@ loop:
 			}
 			request.Header.Add("content-type", "application/json")
 
-			res, err := http.DefaultClient.Do(request)
+			res, err := client.Do(request)
 			if err != nil {
 				incStatNetErr()
 				continue loop
@@ -246,21 +247,15 @@ func createUniqSSCC() string {
 }
 
 func incStatOk() {
-	result_mutex.Lock()
-	results.count_ok += 1
-	result_mutex.Unlock()
+	atomic.AddUint64(&results.count_ok, 1)
 }
 
 func incStatNetErr() {
-	result_mutex.Lock()
-	results.count_net_errors += 1
-	result_mutex.Unlock()
+	atomic.AddUint64(&results.count_net_errors, 1)
 }
 
 func incStatParseErr() {
-	result_mutex.Lock()
-	results.count_parse_errors += 1
-	result_mutex.Unlock()
+	atomic.AddUint64(&results.count_parse_errors, 1)
 }
 
 func incStatDuration(d time.Duration) {
