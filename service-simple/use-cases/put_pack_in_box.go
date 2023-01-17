@@ -2,17 +2,15 @@ package usecase
 
 import (
 	"context"
-	"expero_service/container"
 	"expero_service/errors"
 	"expero_service/models"
 	"expero_service/monitoring"
 	"time"
 )
 
-func PutPackInBox(ctx context.Context, sscc models.T_SSCC, created time.Time, sgtins []models.T_SGTIN) error {
+func PutPackInBox(ctx context.Context, usecase UseCaseContainer, sscc models.T_SSCC, created time.Time, sgtins []models.T_SGTIN) error {
 	// monitoring
 	start := time.Now()
-	container := container.Container
 
 	var gtin models.T_GTIN
 	var r_gtin models.T_GTIN
@@ -29,7 +27,7 @@ func PutPackInBox(ctx context.Context, sscc models.T_SSCC, created time.Time, sg
 		box_content = append(box_content, models.T_BoxRec{SGTIN: stgin, SSCC: sscc})
 	}
 
-	product, err := container.ProductRepo().GetProduct(ctx, gtin)
+	product, err := usecase.productRepo.GetProduct(ctx, gtin)
 	if err == errors.ERR_DB_NOTFOUND {
 		return errors.ERR_AGGR_5_UNKNOWN_GTIN
 	}
@@ -41,7 +39,7 @@ func PutPackInBox(ctx context.Context, sscc models.T_SSCC, created time.Time, sg
 		return errors.ERR_AGGR_4_PROD_CNT_OVERFLOW
 	}
 
-	err = container.BoxContentRepo().PersistBoxContent(ctx, sscc, gtin, created, box_content)
+	err = usecase.boxRepo.PersistBoxContent(ctx, sscc, gtin, created, box_content)
 	if err != nil {
 		return err
 	}

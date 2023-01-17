@@ -2,9 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
-	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database/connection"
 	"expero_service/database/support"
 	"io"
 	"log"
@@ -24,12 +22,11 @@ import (
 // {"04603988000001IE9HALA4IBIH1": "000000000000000001", "04603988000001JE91ALA4H5J18": "000000000000000001", "04603988000001BE94ALA512B4H": null}
 
 func TestBoxListBySGTIN(t *testing.T) {
-	configs.Init()
-	connection.Open()
-	container.CreateDefault()
+	testApp := container.CreateTesting()
+	testUserContainer := testApp.UseCaseContainer()
 	//
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Successfull box list", func(t *testing.T) {
 		req := strings.NewReader(`["04603988000002IE9HALA4IBIH1", "04603988000002JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]`)
@@ -39,7 +36,7 @@ func TestBoxListBySGTIN(t *testing.T) {
 			"04603988000001BE94ALA512B4H": nil,
 		}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxListBySGTIN))
+		ts := httptest.NewServer(HandleWithContainer(BoxListBySGTIN, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -77,7 +74,7 @@ func TestBoxListBySGTIN(t *testing.T) {
 		req := strings.NewReader(`["04603988000002", "04603988000003"]`)
 		// expected := map[string]interface{}{"ok": false, "error": errors.ERR_INVALID_INPUT.Error(), "error_code": float64(1)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxListBySGTIN))
+		ts := httptest.NewServer(HandleWithContainer(BoxListBySGTIN, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)

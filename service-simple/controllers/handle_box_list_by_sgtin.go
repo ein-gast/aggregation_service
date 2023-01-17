@@ -23,7 +23,7 @@ type BoxListBySGTINRespose map[models.T_SGTIN]*models.T_SSCC
 // Выходные данные:
 // application/json
 // {"04603988000001IE9HALA4IBIH1": "000000000000000001", "04603988000001JE91ALA4H5J18": "000000000000000001", "04603988000001BE94ALA512B4H": null}
-func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
+func BoxListBySGTIN(res http.ResponseWriter, req *http.Request, ucont usecase.UseCaseContainer) {
 	ctx := req.Context()
 	var wrapper BoxListBySGTINRequest
 	req.Context()
@@ -44,7 +44,7 @@ func BoxListBySGTIN(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	output, err := usecase.GetBoxListBySGTINs(ctx, wrapper.Input)
+	output, err := usecase.GetBoxListBySGTINs(ctx, ucont, wrapper.Input)
 	if err != nil {
 		writeError(res, err)
 		return

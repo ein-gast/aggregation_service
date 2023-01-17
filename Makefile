@@ -1,4 +1,4 @@
-.PHONY: default
+.PHONY: default start stop restart test image deploy benchmark clean
 
 default: benchmark image
 

@@ -15,9 +15,6 @@ func writeSuccess(res http.ResponseWriter, r any) {
 }
 
 func writeError(res http.ResponseWriter, object error) {
-	res.Header().Add("content-type", "application/json")
-	res.WriteHeader(http.StatusNotAcceptable)
-
 	data, _ := json.Marshal(
 		BoxPutPackResponse{
 			Ok:        false,
@@ -25,5 +22,8 @@ func writeError(res http.ResponseWriter, object error) {
 			ErrorCode: errors.GetErrorCode(object),
 		},
 	)
+
+	res.Header().Add("content-type", "application/json")
+	res.WriteHeader(http.StatusNotAcceptable)
 	res.Write(data)
 }

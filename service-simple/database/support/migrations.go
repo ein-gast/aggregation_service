@@ -59,7 +59,7 @@ func (a byAlpha) Len() int           { return len(a) }
 func (a byAlpha) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
 func (a byAlpha) Less(i, j int) bool { return a[i] < a[j] }
 
-func createMigrator() *migrate.Migrate {
+func createMigrator(db connection.DBServiceInterface) *migrate.Migrate {
 	s := bindata.Resource(
 		func() []string {
 			keys := make([]string, 0, len(migrations_sql))
@@ -79,7 +79,7 @@ func createMigrator() *migrate.Migrate {
 		panic(err)
 	}
 
-	m, err := migrate.NewWithSourceInstance("go-bindata", data, "mysql://"+connection.DSN())
+	m, err := migrate.NewWithSourceInstance("go-bindata", data, "mysql://"+db.DSN())
 	if err != nil {
 		panic(err)
 	}
@@ -87,8 +87,8 @@ func createMigrator() *migrate.Migrate {
 	return m
 }
 
-func Migrate() {
-	m := createMigrator()
+func Migrate(db connection.DBServiceInterface) {
+	m := createMigrator(db)
 
 	log.Println("Мигрируем БД...")
 
@@ -99,8 +99,8 @@ func Migrate() {
 	}
 }
 
-func Fresh() {
-	m := createMigrator()
+func Fresh(db connection.DBServiceInterface) {
+	m := createMigrator(db)
 
 	log.Println("Откатываем БД...")
 

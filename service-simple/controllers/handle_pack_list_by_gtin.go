@@ -25,7 +25,7 @@ type PackListByGTINRequest struct {
 //	04603988000001JE91ALA4H5J18,000000000000000001
 //	04603988000001KE91ALA517K1J,000000000000000001
 //	046039880000015E9FALA4L95F8,000000000000000001
-func PackListByGTIN(res http.ResponseWriter, req *http.Request) {
+func PackListByGTIN(res http.ResponseWriter, req *http.Request, ucont usecase.UseCaseContainer) {
 	ctx := req.Context()
 	var input PackListByGTINRequest
 
@@ -46,7 +46,7 @@ func PackListByGTIN(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	records, err := usecase.GetPackListByGTIN(ctx, input.GTIN)
+	records, err := usecase.GetPackListByGTIN(ctx, ucont, input.GTIN)
 	if err != nil {
 		writeError(res, err)
 		return

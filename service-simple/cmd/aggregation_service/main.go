@@ -1,9 +1,9 @@
 package main
 
 import (
+	"context"
 	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database/connection"
 	"expero_service/database/support"
 	"expero_service/routes"
 	"flag"
@@ -11,36 +11,33 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 )
 
 func main() {
-	configs.Init()
-
 	flag.Usage = usage
 
 	flag.Parse()
+	app := container.CreateDefault()
+
 	switch flag.Arg(0) {
 	case "wait-sql":
-		connection.WaitSQL()
+		app.DBService().WaitSQL()
 	case "migrate":
-		support.Migrate()
+		support.Migrate(app.DBService())
 	case "fresh":
-		support.Fresh()
+		support.Fresh(app.DBService())
 	case "seed":
-		connection.Open()
-		container.CreateDefault()
-		support.Seed()
+		support.Seed(app)
 	case "serve":
-		connection.Open()
-		app := container.CreateDefault()
 		app.ServiceStatus().SetLivez(true)
 		serve(app)
 	case "wait-and-serve":
-		connection.WaitSQL()
-		connection.Open()
-		app := container.CreateDefault()
+		app.DBService().WaitSQL()
 		app.ServiceStatus().SetLivez(true)
-		serve(container.Container)
+		serve(app)
 	default:
 		flag.Usage()
 		os.Exit(1)
@@ -48,10 +45,16 @@ func main() {
 }
 
 func serve(app container.AppInterface) {
-	server := routes.NewChiRoutes(app)
-	log.Println("Запускаем веб-сервер на " + extURL())
+	log.Println("Регистрируем обработчик сигнала")
+	ctx, cancel := context.WithCancel(context.Background())
+	go setSignalHandler(cancel)
+
+	app.DBService().Open()
+
+	server := routes.NewChiRoutes(ctx, app)
+	log.Println("Запускаем веб-сервер на " + extURL(app.Config()))
 	app.ServiceStatus().SetReadyz(true)
-	err := http.ListenAndServe(bindAddr(), server)
+	err := http.ListenAndServe(bindAddr(app.Config()), server)
 	log.Fatal(err)
 }
 
@@ -70,14 +73,25 @@ func usage() {
 	`)
 }
 
-func bindAddr() string {
-	return configs.Params.BIND_ADDR + ":" + configs.Params.BIND_PORT
+func bindAddr(params configs.Params) string {
+	return params.BIND_ADDR + ":" + params.BIND_PORT
 }
 
-func extURL() string {
-	if configs.Params.BIND_ADDR == "" || configs.Params.BIND_ADDR == "0.0.0.0" {
-		return "http://127.0.0.1:" + configs.Params.BIND_PORT
+func extURL(params configs.Params) string {
+	if params.BIND_ADDR == "" || params.BIND_ADDR == "0.0.0.0" {
+		return "http://127.0.0.1:" + params.BIND_PORT
 	} else {
-		return "http://" + bindAddr()
+		return "http://" + bindAddr(params)
 	}
+}
+
+func setSignalHandler(cancelFunc context.CancelFunc) {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
+
+	signal := <-c
+	log.Println("Остановка по сигналу:", signal)
+	cancelFunc()
+	time.Sleep(time.Second / 4)
+	os.Exit(1)
 }

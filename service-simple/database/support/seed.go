@@ -4,6 +4,7 @@ import (
 	"context"
 	"expero_service/container"
 	"expero_service/models"
+	"expero_service/repository/repo_interface"
 	"log"
 	"time"
 )
@@ -26,21 +27,21 @@ var default_box_content = []models.T_BoxRec{
 	{SGTIN: "04603988000002BE94ALA512B4H", SSCC: "000000000000000001"},
 }
 
-func Seed() {
+func Seed(app container.AppInterface) {
+	app.DBService().Open()
 	ctx := context.TODO()
 	log.Println("Заполняем БД...")
-	SeedProduct(ctx)
+	SeedProduct(ctx, app.ProductRepo())
 }
 
-func SeedForTests() {
+func SeedForTests(app container.AppInterface) {
+	app.DBService().Open()
 	ctx := context.TODO()
-	SeedProduct(ctx)
-	SeedBoxContent(ctx)
+	SeedProduct(ctx, app.ProductRepo())
+	SeedBoxContent(ctx, app.BoxContentRepo())
 }
 
-func SeedProduct(ctx context.Context) {
-	repo := container.Container.ProductRepo()
-
+func SeedProduct(ctx context.Context, repo repo_interface.ProductRepoInterface) {
 	for _, product := range default_products {
 		err := repo.PersistProduct(ctx, product)
 		if err != nil {
@@ -49,9 +50,7 @@ func SeedProduct(ctx context.Context) {
 	}
 }
 
-func SeedBoxContent(ctx context.Context) {
-	repo := container.Container.BoxContentRepo()
-
+func SeedBoxContent(ctx context.Context, repo repo_interface.BoxContentRepoInterface) {
 	err := repo.PersistBoxContent(ctx, models.T_SSCC("000000000000000001"), models.T_GTIN("04603988000002"), time.Now(), default_box_content)
 	if err != nil {
 		panic(err)

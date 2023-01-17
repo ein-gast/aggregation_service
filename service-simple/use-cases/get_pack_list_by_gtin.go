@@ -2,7 +2,6 @@ package usecase
 
 import (
 	"context"
-	"expero_service/container"
 	"expero_service/models"
 	"expero_service/repository/repo_interface"
 )
@@ -14,6 +13,6 @@ import (
 
 type PackListByGTIN chan repo_interface.PackInBox
 
-func GetPackListByGTIN(ctx context.Context, gtin models.T_GTIN) (PackListByGTIN, error) {
-	return container.Container.BoxContentRepo().GetPackListByGTIN(ctx, gtin)
+func GetPackListByGTIN(ctx context.Context, usecase UseCaseContainer, gtin models.T_GTIN) (PackListByGTIN, error) {
+	return usecase.boxRepo.GetPackListByGTIN(ctx, gtin)
 }

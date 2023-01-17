@@ -1,9 +1,7 @@
 package controllers
 
 import (
-	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database/connection"
 	"expero_service/database/support"
 	"io"
 	"log"
@@ -25,12 +23,11 @@ import (
 // 046039880000015E9FALA4L95F8,000000000000000001
 
 func TestPackListByGTIN(t *testing.T) {
-	configs.Init()
-	connection.Open()
-	container.CreateDefault()
+	testApp := container.CreateTesting()
+	testUserContainer := testApp.UseCaseContainer()
 	//
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Simple data request", func(t *testing.T) {
 		req := strings.NewReader(`{"gtin": "04603988000002"}`)
@@ -39,7 +36,7 @@ func TestPackListByGTIN(t *testing.T) {
 			"04603988000002IE9HALA4IBIH1,000000000000000001\n" +
 			"04603988000002JE91ALA4H5J18,000000000000000001\n"
 
-		ts := httptest.NewServer(http.HandlerFunc(PackListByGTIN))
+		ts := httptest.NewServer(HandleWithContainer(PackListByGTIN, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -71,7 +68,7 @@ func TestPackListByGTIN(t *testing.T) {
 		req := strings.NewReader(`{"gtin": "04603988000003"}`)
 		expected := ""
 
-		ts := httptest.NewServer(http.HandlerFunc(PackListByGTIN))
+		ts := httptest.NewServer(HandleWithContainer(PackListByGTIN, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)

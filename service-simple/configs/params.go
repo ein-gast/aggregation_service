@@ -6,7 +6,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-var Params struct {
+type Params struct {
 	APP_ENV        string
 	BIND_ADDR      string
 	BIND_PORT      string
@@ -17,7 +17,7 @@ var Params struct {
 	MYSQL_PASSWORD string
 }
 
-func Init() {
+func LoadParams() Params {
 	log.Println("Загружаем окружение")
 	viper.SetDefault("APP_ENV", "production")
 	viper.SetDefault("BIND_ADDR", "127.0.0.1")
@@ -37,12 +37,14 @@ func Init() {
 	viper.BindEnv("MYSQL_PASSWORD")
 	viper.AutomaticEnv()
 
-	Params.APP_ENV = viper.GetString("APP_ENV")
-	Params.BIND_ADDR = viper.GetString("BIND_ADDR")
-	Params.BIND_PORT = viper.GetString("BIND_PORT")
-	Params.MYSQL_HOST = viper.GetString("MYSQL_HOST")
-	Params.MYSQL_PORT = viper.GetString("MYSQL_PORT")
-	Params.MYSQL_DATABASE = viper.GetString("MYSQL_DATABASE")
-	Params.MYSQL_USER = viper.GetString("MYSQL_USER")
-	Params.MYSQL_PASSWORD = viper.GetString("MYSQL_PASSWORD")
+	params := Params{}
+	params.APP_ENV = viper.GetString("APP_ENV")
+	params.BIND_ADDR = viper.GetString("BIND_ADDR")
+	params.BIND_PORT = viper.GetString("BIND_PORT")
+	params.MYSQL_HOST = viper.GetString("MYSQL_HOST")
+	params.MYSQL_PORT = viper.GetString("MYSQL_PORT")
+	params.MYSQL_DATABASE = viper.GetString("MYSQL_DATABASE")
+	params.MYSQL_USER = viper.GetString("MYSQL_USER")
+	params.MYSQL_PASSWORD = viper.GetString("MYSQL_PASSWORD")
+	return params
 }

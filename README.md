@@ -68,15 +68,15 @@ docker run -p 8081:8080 aggregation_service:latest serve
 ```
 
 ```bash
-curl http://127.0.0.1:8080/box/put-pack -H 'content-type: application/json' --data '{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18"]}' -v
+curl http://127.0.0.1:8080/api/v0/box/put-pack -H 'content-type: application/json' --data '{"sscc": "000000000000000002", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18"]}' -v
 ```
 
 ```bash
-curl http://127.0.0.1:8080/box/list-by-sgtin -H 'content-type: application/json' --data '["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]' -v
+curl http://127.0.0.1:8080/api/v0/box/list-by-sgtin -H 'content-type: application/json' --data '["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001BE94ALA512B4H"]' -v
 ```
 
 ```bash
-curl http://127.0.0.1:8080/pack/list-by-gtin -H 'content-type: application/json' --data '{"gtin": "04603988000001"}' -v
+curl http://127.0.0.1:8080/api/v0/pack/list-by-gtin -H 'content-type: application/json' --data '{"gtin": "04603988000001"}' -v
 ```
 
 ## Утилита нагрузочного тестирования
@@ -93,7 +93,7 @@ go build -o ./build/benchmark ./benchmark/benchmark.go
 Пример использования:
 
 ```bash
-go run benchmark.go -n 5000 -gtins "04603988000003,04603988000004" http://127.0.0.1:8080/box/put-pack 
+go run benchmark.go -n 5000 -gtins "04603988000003,04603988000004" http://127.0.0.1:8080/api/v0/box/put-pack 
 ```
 
 При генерации тестовых данных бенчмарк нумерует коробки и пачки последовательно, что приводит к большому числу ошибок повторного использования sscc и аггрегации одного sgtin в разные коробки. Желательно сбрасывать базу перед нагрузочным тестированием командами fresh и seed.
@@ -107,8 +107,7 @@ go run benchmark.go -n 5000 -gtins "04603988000003,04603988000004" http://127.0.
 
  - https://github.com/spf13/viper (конфиг)
  - https://github.com/go-chi/chi (роутер)
+ - https://github.com/golang-migrate/migrate (мигратор)
  - https://github.com/go-playground/validator (влидатор)
  - https://github.com/prometheus/client_golang (клиент prometheus)
-
-
 

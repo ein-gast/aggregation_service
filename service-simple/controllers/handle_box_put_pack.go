@@ -38,7 +38,7 @@ type BoxPutPackResponse struct {
 //	Выходные данные:
 //	application/json:
 //	{"ok": true}
-func BoxPutPack(res http.ResponseWriter, req *http.Request) {
+func BoxPutPack(res http.ResponseWriter, req *http.Request, ucont usecase.UseCaseContainer) {
 	ctx := req.Context()
 	var input BBoxPutPackRequest
 
@@ -63,17 +63,11 @@ func BoxPutPack(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	err = usecase.PutPackInBox(ctx, input.SSCC, created, input.STGINs)
+	err = usecase.PutPackInBox(ctx, ucont, input.SSCC, created, input.STGINs)
 	if err != nil {
 		writeError(res, err)
 		return
 	}
 
 	writeSuccess(res, BoxPutPackResponse{Ok: true})
-
-	// res.Header().Add("content-type", "application/json")
-	// res.WriteHeader(http.StatusOK)
-
-	// data, _ = json.Marshal(BoxPutPackResponse{Ok: true})
-	// res.Write(data)
 }

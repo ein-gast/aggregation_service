@@ -3,9 +3,7 @@ package controllers
 import (
 	"context"
 	"encoding/json"
-	"expero_service/configs"
 	"expero_service/container"
-	"expero_service/database/connection"
 	"expero_service/database/support"
 	"expero_service/errors"
 	"expero_service/models"
@@ -27,12 +25,11 @@ import (
 // (+)5. Нельзя агрегировать пачки с неизвестным GTIN
 
 func TestBoxPutPack(t *testing.T) {
-	configs.Init()
-	connection.Open()
-	container.CreateDefault()
+	testApp := container.CreateTesting()
+	testUserContainer := testApp.UseCaseContainer()
 	// Успешное добавление
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Successfull aggregation", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000002", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001KE91ALA517K1J", "046039880000015E9FALA4L95F8"]}`)
@@ -44,7 +41,7 @@ func TestBoxPutPack(t *testing.T) {
 			{SGTIN: "04603988000001KE91ALA517K1J", SSCC: "000000000000000002"},
 		}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -76,7 +73,7 @@ func TestBoxPutPack(t *testing.T) {
 			t.Error("Bad response data:", string(respData))
 		}
 
-		actual_db, err := container.Container.BoxContentRepo().GetBoxContent(context.Background(), models.T_SSCC("000000000000000002"))
+		actual_db, err := testApp.BoxContentRepo().GetBoxContent(context.Background(), models.T_SSCC("000000000000000002"))
 		if !reflect.DeepEqual(expected_db, actual_db) {
 			t.Error("Bad database data:", actual_db)
 		}
@@ -84,14 +81,14 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 1. Не может быть нескольких коробок с одинаковым SSCC
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Failed aggregation on double sscc", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000001JE91ALA4H5J18", "04603988000001KE91ALA517K1J", "046039880000015E9FALA4L95F8"]}`)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_1_SSCC_BOX_DUPLICATE.Error(), "error_code": float64(1)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -126,14 +123,14 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 2. Одна и та же пачка может быть агрегирована только в одну коробку
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Failed aggregation on double sgtins", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000003", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000002IE9HALA4IBIH1", "04603988000002JE91ALA4H5J18"]}`)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_2_SSCC_PACKS_DUPLICATE.Error(), "error_code": float64(2)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -167,14 +164,14 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 3. В одну коробку можно упаковывать только пачки с одинаковым GTIN
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Failed aggregation on double gtin", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001IE9HALA4IBIH1", "04603988000003JE91ALA4H5J18"]}`)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_3_BOX_MULIPLE_GTINS.Error(), "error_code": float64(3)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -209,8 +206,8 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// 4. В одну коробку можно упаковать только N штук пачек, где N задается в справочнике продуктов
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Failed aggregation on MaxInBox overflow", func(t *testing.T) {
 		inData := `{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["04603988000001XXXXXXXXXX000"`
@@ -222,7 +219,7 @@ func TestBoxPutPack(t *testing.T) {
 		req := strings.NewReader(inData)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_4_PROD_CNT_OVERFLOW.Error(), "error_code": float64(4)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
@@ -257,14 +254,14 @@ func TestBoxPutPack(t *testing.T) {
 	})
 
 	// (+)5. Нельзя агрегировать пачки с неизвестным GTIN
-	support.Fresh()
-	support.SeedForTests()
+	support.Fresh(testApp.DBService())
+	support.SeedForTests(testApp)
 
 	t.Run("Failed aggregation on unknown GTIN", func(t *testing.T) {
 		req := strings.NewReader(`{"sscc": "000000000000000001", "created": "2022-12-01T06:45:15+07:00", "sgtins": ["05550000000001XXXXXXXXXX000"]}`)
 		expected := map[string]interface{}{"ok": false, "error": errors.ERR_AGGR_5_UNKNOWN_GTIN.Error(), "error_code": float64(5)}
 
-		ts := httptest.NewServer(http.HandlerFunc(BoxPutPack))
+		ts := httptest.NewServer(HandleWithContainer(BoxPutPack, testUserContainer))
 		defer ts.Close()
 
 		res, err := http.Post(ts.URL, "application/json", req)
